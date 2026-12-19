@@ -1,3 +1,4 @@
+import {execFile} from 'node:child_process'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {capture, normalize, sizes} from './capture.js'
@@ -45,6 +46,10 @@ createServer(async(req,res)=>{
     }
     send({},undefined,404)
   } catch(e) { send({error:e.message.split('\n')[0]},undefined,400) }
-}).listen(port,'127.0.0.1',()=>console.log('DiffShot  http://'+host))
+}).listen(port,'127.0.0.1',()=>{
+  console.log('DiffShot  http://'+host)
+  if(process.platform==='win32' && process.argv.includes('--open')) execFile('explorer.exe',['http://'+host])
+})
+
 
 
