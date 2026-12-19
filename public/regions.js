@@ -88,6 +88,8 @@ function center() {
 }
 async function inspect() {
   const index = $('regionList').selectedIndex
+  $('prevBox').disabled = index === 0
+  $('nextBox').disabled = index === regions.boxes.length - 1
   box = regions.boxes[index]
   $('cropTitle').textContent =
     '변경 영역 ' + (index + 1) + ' / ' + regions.boxes.length
@@ -122,6 +124,21 @@ async function inspect() {
   } catch {
     if (expected === box)
       $('cropInfo').textContent = '이미지를 불러올 수 없습니다.'
+  }
+}
+function move(step) {
+  const next = $('regionList').selectedIndex + step
+  if (!regions.boxes[next]) return
+  select(next)
+  inspect()
+}
+$('prevBox').onclick = () => move(-1)
+$('nextBox').onclick = () => move(1)
+dialog.onkeydown = (e) => {
+  if (e.target === $('scale')) return
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    move(e.key === 'ArrowLeft' ? -1 : 1)
   }
 }
 $('scale').onchange = draw
