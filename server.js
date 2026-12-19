@@ -1,3 +1,5 @@
+import {watches} from './watches.js'
+import {monitor} from './monitor.js'
 import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
@@ -7,7 +9,10 @@ import { library } from './store.js'
 
 let port = Number(process.env.PORT || 4317)
 let host = '127.0.0.1:' + port
-const db = library(process.env.DIFFSHOT_DATA || '.data')
+const dir=process.env.DIFFSHOT_DATA || '.data'
+const db=library(dir)
+const plans=watches(dir)
+const worker=monitor(db,plans)
 const assets = {
   '/icon.svg': 'image/svg+xml',
   '/demo/stats.json': 'application/json',
@@ -51,6 +56,7 @@ const server = createServer(async (req, res) => {
           ),
           assets[p],
         )
+      if(p==='/monitor')return send({...plans.state(),active:worker.active(),latest:db.list()[0]?.id})
       if (p === '/shots') return send(db.list())
       if (p === '/image') return send(db.read(q.get('id')), 'image/png')
       if (p === '/diff') {
@@ -63,9 +69,26 @@ const server = createServer(async (req, res) => {
       }
     }
     if (req.method === 'POST' && req.headers['x-diffshot'] === '1') {
-      if (busy) return send({ error: '캡처가 진행 중입니다.' }, undefined, 409)
+      if(p==='/read'){
+        plans.mark(q.get('id'))
+        return send({})
+      }
+      const shot=db.list().find(s=>s.id===q.get('id'))
+      if(p==='/schedule'){
+        if(!shot || !q.get('minutes') || !q.get('threshold') || !['true','false'].includes(q.get('enabled')))
+          throw Error('기록과 설정값을 확인하세요.')
+        return send(plans.configure(shot,Number(q.get('minutes')),Number(q.get('threshold')),q.get('enabled')==='true'))
+      }
+      if (busy || worker.active()) return send({ error: '캡처가 진행 중입니다.' }, undefined, 409)
+      if(p==='/check'){
+        const job=shot&&plans.get(shot)
+        if(!job?.enabled)throw Error('먼저 모니터링을 시작하세요.')
+        await worker.check(job)
+        return send({})
+      }
       if (p === '/delete') {
         db.remove(q.get('id'))
+        plans.forget(shot,db.list())
         return send({})
       }
       if (p === '/capture') {
@@ -92,8 +115,10 @@ server.on('error', (err) => {
   server.listen(port, '127.0.0.1')
 })
 server.on('listening', () => {
+  setInterval(()=>{if(!busy)worker.check().catch(console.error)},1000).unref()
   console.log('DiffShot  http://' + host)
   if (process.platform === 'win32' && process.argv.includes('--open'))
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+
