@@ -1,3 +1,4 @@
+import {route} from './api.js'
 import {changes} from './text.js'
 import { watches } from './watches.js'
 import { monitor } from './monitor.js'
@@ -49,7 +50,7 @@ const server = createServer(async (req, res) => {
   )
     return send({}, undefined, 403)
   try {
-    const { pathname: p, searchParams: q } = new URL(req.url, 'http://' + host)
+    const { pathname: p, searchParams: q } = await route(req,host)
     if (req.method === 'GET') {
       if (Object.hasOwn(assets, p))
         return send(
@@ -148,6 +149,7 @@ server.on('listening', () => {
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+
 
 
 
