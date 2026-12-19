@@ -1,8 +1,25 @@
-# DiffShot
+# <img src="public/icon.svg" width="30" alt=""> DiffShot
+
+[![테스트](https://github.com/JinYunhwa/DiffShot/actions/workflows/check.yml/badge.svg)](https://github.com/JinYunhwa/DiffShot/actions/workflows/check.yml)
+[![릴리스](https://img.shields.io/github/v/release/JinYunhwa/DiffShot)](https://github.com/JinYunhwa/DiffShot/releases)
+[![MIT](https://img.shields.io/badge/license-MIT-6048ea)](LICENSE)
+
+[정밀 비교](#정밀-비교) · [CLI와 CI](#cli와-ci) · [API와 배포](docs/integrations.md) · [기여](CONTRIBUTING.md) · [토론](https://github.com/JinYunhwa/DiffShot/discussions)
 
 웹페이지를 같은 크기로 다시 찍어 달라진 부분을 찾는 로컬 도구입니다. 배포 전후의 레이아웃을 확인하거나 자주 방문하는 페이지의 변화를 살펴볼 때 사용할 수 있습니다.
 
-![DiffShot에서 두 버전을 슬라이더로 비교하는 화면](demo/workspace.png)
+![슬라이더로 전후를 비교하고 변경 강조로 전환하는 모습](demo/compare.gif)
+
+> 이 문서는 main 브랜치 기준입니다. v0.2.0 ZIP에는 정밀 비교, CLI, 외부 연동이 없습니다. 최신 코드는 아래 명령으로 실행하세요.
+
+```sh
+git clone https://github.com/JinYunhwa/DiffShot.git
+cd DiffShot
+npm ci
+npm start
+```
+
+Node.js 22 이상과 Chrome, Edge 또는 Playwright Chromium이 필요합니다. 서버가 출력한 주소를 여세요.
 
 ## Windows에서 시작하기
 
@@ -17,6 +34,41 @@
 3. 페이지를 수정하거나 시간이 지난 뒤 **다시 캡처**를 누르세요. 최근 두 장의 변경률과 픽셀 수가 표시됩니다.
 4. **변경 강조**에서 분홍색 영역을 확인하세요. 기록 선택 메뉴에서 비교 시점을 바꿀 수 있습니다.
 5. **PNG 저장**으로 선택한 화면을 저장하세요. 슬라이더 모드에서는 현재 원본이 저장됩니다. **현재 기록 삭제**는 선택한 현재 이미지 한 장만 삭제합니다.
+
+## 정밀 비교
+
+- **캡처 범위 · 제외 설정**에서 첫 화면, 전체 페이지 또는 특정 요소를 선택하세요. 요소는 `#price`처럼 정확히 하나와 일치하는 CSS 선택자를 사용합니다. 제외할 선택자는 한 줄에 하나씩 적습니다. 제외 요소의 자리는 유지하므로 크기가 변하면 주변 레이아웃 변화가 보일 수 있습니다.
+- 범위, 제외 규칙, 화면 크기별로 기록과 일정이 분리됩니다. **다시 캡처**는 해당 기록의 설정을 그대로 사용합니다. 동적으로 스크롤할 때만 로드되는 콘텐츠는 누락될 수 있습니다.
+- **현재 화면을 기준으로 고정**하면 이후 화면을 이 기준과 비교합니다. ★ 표시가 붙은 화면을 선택하면 고정을 해제할 수 있습니다.
+- **텍스트 변경**은 두 캡처의 가시 텍스트를 앞에서부터 최대 5만 자까지 줄 단위로 비교합니다. 자동 저장과 알림은 픽셀 변화에 따릅니다. 이전 버전의 이미지에는 텍스트가 없습니다.
+- 추가되거나 사라진 영역도 변경으로 계산합니다. 전체 크기 한도는 2천만 픽셀, 한 변은 최대 3만 픽셀입니다.
+
+![자동 모니터링 설정과 기준 화면](demo/workspace.png)
+
+## CLI와 CI
+
+로컬 서버를 실행한 뒤 다른 터미널에서 다음 명령으로 직접 비교해 볼 수 있습니다. 포트는 실제 실행 주소에 맞추세요.
+
+```sh
+node cli.js capture http://127.0.0.1:4317
+node cli.js approve Page-1280x800
+node cli.js capture http://127.0.0.1:4317
+node cli.js compare
+```
+
+여러 화면을 검사하려면 [설정 예시](diffshot.example.json)를 `diffshot.config.json`으로 복사하고 대상 사이트의 주소, 경로, 선택자를 수정합니다.
+
+| 명령                                          | 동작                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| `node cli.js capture -c diffshot.config.json` | 페이지와 화면 크기의 모든 조합을 촬영합니다.                         |
+| `node cli.js approve ID`                      | 검토한 한 장을 기준으로 승인합니다. ID를 생략하면 전체를 승인합니다. |
+| `node cli.js test`                            | 새로 촬영하고 기준과 비교합니다.                                     |
+| `node cli.js compare`                         | 저장된 결과로 비교합니다.                                            |
+| `node cli.js report`                          | 저장된 결과로 독립형 HTML 보고서를 다시 만듭니다.                    |
+
+`test`와 `compare`의 종료 코드는 통과 0, 기준 누락 또는 허용률 초과 1, 실행 오류 2입니다. `.diffshot/results/report.html`에는 이미지가 내장됩니다. 검토한 공개용 기준 PNG만 `.diffshot/baseline/`에 커밋하세요. 비공개 페이지는 캡처 전에 별도 작업 폴더를 사용하세요.
+
+이 저장소의 [GitHub Actions](.github/workflows/check.yml)는 푸시와 PR에서 [로컬 예제](ci/page.html)를 두 크기로 검사합니다. 결과는 실행 요약과 7일간 보관하는 visual-report 아티팩트에 남습니다. 자신의 앱에 적용할 때는 CI에서 앱 서버를 먼저 실행하고 `node ci/visual.js` 대신 `node cli.js test`를 사용하세요.
 
 ## 자동 모니터링과 변경 알림
 
@@ -34,7 +86,7 @@
 | 브라우저 탭을 닫았을 때             | 서버가 계속 실행 중이면 확인과 앱 내 알림 기록이 이어집니다. 브라우저 알림에는 열린 탭이 필요합니다. |
 | PC가 꺼져 있거나 서버를 종료했을 때 | 확인을 멈춥니다. 다시 실행하면 기한이 지난 일정부터 한 번씩 확인합니다.                              |
 
-직전 저장 화면을 기준으로 비교합니다. 예를 들어 기준이 1%일 때 연속으로 0.6%씩 바뀌어도 누적해서 알리지 않습니다. **다시 캡처**는 수동 저장용이며 알림을 보내지 않습니다.
+고정한 기준이 없으면 직전 저장 화면과 비교합니다. 예를 들어 기준이 1%일 때 연속으로 0.6%씩 바뀌어도 누적해서 알리지 않습니다. **다시 캡처**는 수동 저장용이며 알림을 보내지 않습니다.
 
 앱 내 알림은 최근 100건을 보관합니다. 캡처를 삭제하면 연결된 알림도 사라지며, 해당 URL과 화면 크기의 마지막 캡처를 지우면 일정도 삭제됩니다. 이미지 보관 기한은 없으므로 자주 바뀌는 사이트는 디스크 여유 공간을 확인하세요.
 
@@ -67,7 +119,7 @@ Chrome과 Edge가 모두 없다면 `npx playwright install chromium`을 실행�
 
 ## 데이터와 보안
 
-- URL, 캡처, 일정과 알림 기록은 실행 폴더의 `.data/`에 평문으로 저장되며 Git 추적에서 제외됩니다. 토큰이 담긴 주소는 입력하지 마세요.
+- URL, 캡처 이미지와 텍스트, 일정과 알림 기록은 실행 폴더의 `.data/`에 평문으로 저장되며 Git 추적에서 제외됩니다. 토큰이 담긴 주소는 입력하지 마세요.
 - 매번 새 브라우저 세션을 엽니다. 기존 브라우저의 로그인 상태는 가져오지 않습니다.
 - 로컬 네트워크 주소에도 접근할 수 있으므로 신뢰하는 주소만 입력하고 서버를 외부에 공개하지 마세요.
 
