@@ -1,0 +1,110 @@
+const $ = (id) => document.getElementById(id)
+const dialog = $('timeline')
+const sample = [{ id: 'before' }, { id: 'after' }]
+let frames, index, api, demo
+const date = (t) => new Date(t).toLocaleDateString('sv-SE')
+const stamp = (t) =>
+  new Date(t).toLocaleString('ko-KR', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  })
+const label = (s, i) =>
+  demo
+    ? i
+      ? '현재'
+      : '이전'
+    : (s.baseline ? '★ ' : '') + '#' + (i + 1) + ' · ' + stamp(s.time)
+const source = (s) => (demo ? '/demo/' + s.id + '.png' : '/image?id=' + s.id)
+const start = () => Number($('timeFrom').value)
+const end = () => Number($('timeTo').value)
+function display(i) {
+  index = i
+  const s = frames[i]
+  $('timeImage').src = source(s)
+  $('timeMeta').textContent = demo
+    ? '샘플 · ' + label(s, i)
+    : new URL(s.url).host + ' · ' + new Date(s.time).toLocaleString('ko-KR')
+  $('seek').value = i
+  $('position').textContent = i + 1 + ' / ' + frames.length
+  $('timePrev').disabled = i === 0
+  $('timeNext').disabled = i === frames.length - 1
+  const button = $('film').children[i]
+  $('film').querySelector('[aria-current]')?.removeAttribute('aria-current')
+  button.setAttribute('aria-current', 'true')
+  const strip = $('film')
+  strip.scrollLeft +=
+    button.getBoundingClientRect().left -
+    strip.getBoundingClientRect().left -
+    (strip.clientWidth - button.offsetWidth) / 2
+}
+function range() {
+  for (const opt of $('timeFrom').options)
+    opt.disabled = Number(opt.value) >= end()
+  for (const opt of $('timeTo').options)
+    opt.disabled = Number(opt.value) <= start()
+  $('rangeCompare').disabled = frames.length < 2
+}
+export function openTimeline(group, callbacks) {
+  api = callbacks
+  demo = !group.length
+  frames = demo ? sample : group.slice().reverse()
+  $('film').replaceChildren()
+  $('timeMessage').textContent = ''
+  $('seek').max = frames.length - 1
+  $('dateLabel').hidden = demo
+  $('timeDate').value = ''
+  $('timeFrom').replaceChildren()
+  $('timeTo').replaceChildren()
+  frames.forEach((s, i) => {
+    const btn = document.createElement('button')
+    const img = document.createElement('img')
+    img.alt = ''
+    img.loading = 'lazy'
+    img.src = source(s)
+    const time = document.createElement('time')
+    time.textContent = demo ? '샘플' : stamp(s.time)
+    btn.append(
+      img,
+      demo ? label(s, i) : (s.baseline ? '★ ' : '') + '#' + (i + 1),
+      time,
+    )
+    btn.onclick = () => display(i)
+    $('film').append(btn)
+    for (const id of ['timeFrom', 'timeTo'])
+      $(id).add(new Option(label(s, i), i))
+  })
+  $('timeFrom').value = Math.max(0, frames.length - 60)
+  $('timeTo').value = frames.length - 1
+  range()
+  dialog.showModal()
+  display(start())
+}
+$('timeFrom').onchange = () => {
+  range()
+  display(start())
+}
+$('timeTo').onchange = () => {
+  range()
+  display(end())
+}
+$('timeClose').onclick = () => dialog.close()
+$('timePrev').onclick = () => display(index - 1)
+$('timeNext').onclick = () => display(index + 1)
+$('seek').oninput = (e) => display(Number(e.target.value))
+$('timeDate').onchange = (e) => {
+  const found = frames.findIndex((s) => date(s.time) === e.target.value)
+  $('timeMessage').textContent =
+    found < 0 ? '이 날짜에 저장된 캡처가 없습니다.' : ''
+  if (found >= 0) display(found)
+}
+$('rangeCompare').onclick = () => {
+  dialog.close()
+  api.choose(
+    demo ? undefined : frames[end()],
+    demo ? undefined : frames[start()],
+  )
+}

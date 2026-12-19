@@ -124,6 +124,7 @@
           </form>
         </section>
         <div class="row" id="history"></div>
+        <button id="openTimeline">타임라인</button>
         <button id="pin" hidden>기준 고정</button>
         <div class="row tools">
           <div id="tabs">
@@ -165,6 +166,38 @@
       </article>
     </div>
   </main>
+  <dialog id="timeline" aria-labelledby="timeTitle">
+    <div class="row">
+      <h2 id="timeTitle">타임라인</h2>
+      <button id="timeClose">닫기</button>
+    </div>
+    <div class="row">
+      <span id="timeMeta"></span
+      ><label id="dateLabel"
+        >날짜 이동 <input type="date" id="timeDate"
+      /></label>
+    </div>
+    <div id="screen"><img id="timeImage" alt="선택한 캡처" /></div>
+    <div class="row" id="playback">
+      <button id="timePrev" aria-label="이전 캡처">◀</button>
+      <input type="range" id="seek" aria-label="기록 탐색" min="0" />
+      <button id="timeNext" aria-label="다음 캡처">▶</button>
+      <output id="position"></output>
+    </div>
+    <div id="film" aria-label="시간순 캡처"></div>
+    <div class="row" id="timeRange">
+      <label
+        >시작
+        <select id="timeFrom"></select
+      ></label>
+      <label
+        >끝
+        <select id="timeTo"></select
+      ></label>
+      <button id="rangeCompare">두 시점 비교</button>
+    </div>
+    <div role="status" id="timeMessage"></div>
+  </dialog>
   <dialog id="magnifier" aria-labelledby="cropTitle">
     <div class="row">
       <h2 id="cropTitle">변경 영역</h2>

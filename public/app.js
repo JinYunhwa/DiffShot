@@ -1,3 +1,4 @@
+import { openTimeline } from './timeline.js'
 import { setRegions, displayRegions } from './regions.js'
 const $ = (id) => document.getElementById(id)
 let shots = [],
@@ -244,6 +245,8 @@ async function mutate(path) {
     $('capture').disabled = $('repeat').disabled = $('remove').disabled = false
   }
 }
+$('openTimeline').onclick = () =>
+  openTimeline(group, { choose, request, refresh, poll })
 $('pin').onclick = async () => {
   try {
     await request(

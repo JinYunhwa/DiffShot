@@ -493,6 +493,111 @@ dialog {
   max-height: 78vh;
   color: inherit;
 }
+#openTimeline,
+#rangeCompare {
+  background: #efeefe;
+  color: #5138ce;
+  margin: 8px 0;
+}
+#timeline {
+  width: min(980px, 96vw);
+  max-height: 94dvh;
+  padding: 20px;
+}
+#timeline .row {
+  gap: 8px;
+}
+#timeMeta,
+#dateLabel,
+#position,
+#timeRange label {
+  color: #636880;
+  font-size: 13px;
+}
+#timeDate {
+  background: #f3f4fa;
+  border-radius: 6px;
+  padding: 6px;
+}
+#screen {
+  margin: 10px 0;
+  background: #edf0f6;
+  border-radius: 10px;
+  overflow: hidden;
+  height: min(40vh, 410px);
+}
+#timeImage {
+  height: 100%;
+  object-fit: contain;
+}
+#seek {
+  min-width: 64px;
+  flex: 1;
+  accent-color: #6048ea;
+  cursor: pointer;
+}
+#position {
+  font-variant-numeric: tabular-nums;
+}
+#film {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  padding: 8px 1px;
+}
+#film button {
+  width: 128px;
+  flex: none;
+  text-align: left;
+  padding: 6px;
+  border: 2px solid transparent;
+  background: #f6f7fb;
+  font-size: 12px;
+}
+#film button[aria-current='true'] {
+  border-color: #6048ea;
+  background: #f1edff;
+  color: #5039ba;
+}
+#film img {
+  height: 62px;
+  object-fit: contain;
+  background: white;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+#film time {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+}
+#timeRange {
+  justify-content: start;
+  flex-wrap: wrap;
+}
+#timeRange select {
+  padding: 8px;
+  font-size: 12px;
+  max-width: 100%;
+}
+#timeMessage {
+  color: #99472e;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  #timeline {
+    padding: 12px;
+  }
+  #screen {
+    height: 28vh;
+  }
+  #film button {
+    width: 114px;
+  }
+  #timeRange label {
+    width: 100%;
+  }
+}
 #magnifier {
   width: min(1200px, 96vw);
   max-height: 94dvh;
