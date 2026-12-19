@@ -25,6 +25,24 @@ export function watches(dir,clock=Date.now){
    update(job)
    return job
   },
+  complete(job,{rate,error,before,after}){
+   if(get(job)!==job)return
+   const last=clock()
+   let alerts=state.alerts
+   if(after && rate>0 && rate>=job.threshold){
+    const alert={before,after,time:last,rate,read:false,url:job.url,mode:job.mode}
+    alerts=[alert,...alerts].slice(0,100)
+   }
+   update({...job,last,rate,error,next:last+job.minutes*60000},alerts)
+  },
+  mark(id){
+   save({...state,alerts:state.alerts.map(a=>id==='all'||id===a.after?{...a,read:true}:a)})
+  },
+  forget(shot,remaining){
+   const jobs=remaining.some(s=>key(s)===key(shot))?state.jobs:state.jobs.filter(j=>key(j)!==key(shot))
+   save({jobs,alerts:state.alerts.filter(a=>a.before!==shot.id&&a.after!==shot.id)})
+  },
   due:()=>state.jobs.filter(j=>j.enabled&&j.next<=clock()).sort((a,b)=>a.next-b.next)[0],
  }
 }
+
