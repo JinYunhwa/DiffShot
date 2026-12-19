@@ -5,3 +5,5 @@ output/
 dist/
 .env
 *.log
+.diffshot/results/
+
