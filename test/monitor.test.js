@@ -27,6 +27,38 @@ test('a pinned baseline detects cumulative change without duplicate alerts', asy
   db.pin(shot.id)
   assert.ok(!db.list().some((s) => s.baseline))
 })
+test('opt-in price detection seeds a legacy screenshot once and ignores unrelated text', async (t) => {
+  const { db, plans, shot, tick } = fixture(t)
+  const png = image(0)
+  let text = '정가 10,000원'
+  const worker = monitor(db, plans, async () => ({
+    png,
+    text,
+    dom: {
+      nodes: [
+        { path: '#price', tag: 'div', text, rect: [0, 0, 99, 10], attrs: {} },
+      ],
+    },
+  }))
+  plans.configure(shot, 1, 99, true, 'price')
+  tick()
+  await worker.check()
+  assert.equal(db.list().length, 2)
+  assert.equal(plans.state().alerts.length, 0)
+  text = '판매가 10,000원'
+  tick()
+  await worker.check()
+  assert.equal(db.list().length, 2)
+  text = '판매가 9,900원'
+  tick()
+  await worker.check()
+  tick()
+  await worker.check()
+  assert.equal(plans.state().alerts.length, 1)
+  assert.equal(plans.state().alerts[0].reason, 'price')
+  assert.equal(plans.state().alerts[0].rate, 0)
+  assert.equal(db.list().length, 3)
+})
 function image(n) {
   const png = new PNG({ width: 10, height: 10 })
   png.data.fill(255)

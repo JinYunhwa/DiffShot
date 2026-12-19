@@ -23,7 +23,9 @@ export function watches(dir, clock = Date.now) {
   return {
     state: () => state,
     get,
-    configure(shot, minutes, threshold, enabled) {
+    configure(shot, minutes, threshold, enabled, watch = 'pixels') {
+      if (!['pixels', 'price', 'text', 'dom'].includes(watch))
+        throw Error('알림 조건을 확인하세요.')
       if (
         !Number.isInteger(minutes) ||
         minutes < 1 ||
@@ -42,21 +44,23 @@ export function watches(dir, clock = Date.now) {
         minutes,
         threshold,
         enabled,
+        watch,
         next: enabled ? clock() + minutes * 60000 : null,
       }
       update(job)
       return job
     },
-    complete(job, { rate, error, before, after }) {
+    complete(job, { rate, error, before, after, reason, previousRate }) {
       if (get(job) !== job) return
       const last = clock()
       let alerts = state.alerts
-      if (after && rate > 0 && rate >= job.threshold) {
+      if (after && (reason || (rate > 0 && rate >= job.threshold))) {
         const alert = {
           before,
           after,
           time: last,
-          rate,
+          rate: reason ? previousRate : rate,
+          reason,
           read: false,
           url: job.url,
           mode: job.mode,

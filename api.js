@@ -43,6 +43,7 @@ export async function route(req, host) {
       'fullPage',
       'minutes',
       'threshold',
+      'watch',
       'enabled',
     ]) {
       if (Object.hasOwn(data, name))

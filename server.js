@@ -151,6 +151,7 @@ const server = createServer(async (req, res) => {
             Number(q.get('minutes')),
             Number(q.get('threshold')),
             q.get('enabled') === 'true',
+            q.get('watch') ?? 'pixels',
           ),
         )
       }

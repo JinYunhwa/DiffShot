@@ -1,4 +1,4 @@
-import { deliver } from './notify.js'
+import { analyze } from './analysis.js'
 import { key } from './watches.js'
 import { compare } from './compare.js'
 import { snapshot } from './capture.js'
@@ -20,13 +20,27 @@ export function monitor(db, plans, take = snapshot, send = async () => []) {
       const latest = compare(db.read(previous.id), png, false)
       const { count, total } =
         base === previous ? latest : compare(db.read(base.id), png, false)
-      const after = latest.count
-        ? db.add(job.url, job.mode, png, job.options, result.text, result.dom)
-            .id
-        : null
+      const watch = job.watch || 'pixels'
+      const prior = watch === 'pixels' ? null : db.dom(previous.id)
+      const detail = prior && result.dom ? analyze(prior, result.dom) : null
+      const reason =
+        detail &&
+        ((watch === 'price' && detail.counts.price) ||
+          (watch === 'text' && result.text !== db.text(previous.id)) ||
+          (watch === 'dom' && detail.items.length))
+          ? watch
+          : null
+      const initialize = watch !== 'pixels' && !prior && result.dom
+      const after =
+        latest.count || reason || initialize
+          ? db.add(job.url, job.mode, png, job.options, result.text, result.dom)
+              .id
+          : null
       plans.complete(job, {
         rate: (100 * count) / total,
-        before: base.id,
+        reason,
+        previousRate: (100 * latest.count) / latest.total,
+        before: reason ? previous.id : base.id,
         after,
       })
       const alert = plans.state().alerts[0]
