@@ -7,7 +7,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules\.package-lock.json (
+node -e "for (const name of Object.keys(require('./package.json').dependencies)) require('fs').accessSync('node_modules/'+name+'/package.json')" 2>nul
+if errorlevel 1 (
   call npm ci --no-fund --no-audit
   if errorlevel 1 (
     pause
