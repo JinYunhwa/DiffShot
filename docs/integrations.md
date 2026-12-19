@@ -16,18 +16,21 @@ $shot = Invoke-RestMethod -Uri "$base/shots" -Method Post -Headers $headers -Con
 Invoke-RestMethod -Uri "$base/shots/$($shot.id)/image" -OutFile 'capture.png'
 ```
 
-| 요청                            | 결과                                                                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| GET /shots                      | 최신순 캡처 기록                                                                                                         |
-| POST /shots                     | url, mode(desktop 또는 mobile) 필수. selector, fullPage, ignore 배열 선택. selector와 fullPage는 함께 지정하지 않습니다. |
-| GET /shots/{id}/image           | 원본 PNG                                                                                                                 |
-| DELETE /shots/{id}              | 해당 기록과 연결 알림 삭제                                                                                               |
-| POST /shots/{id}/baseline       | 기준 고정 또는 해제                                                                                                      |
-| POST /shots/{id}/schedule       | JSON 본문 예시 `{"minutes":15,"threshold":1,"enabled":true}`                                                             |
-| POST /shots/{id}/check          | 활성 일정 즉시 확인                                                                                                      |
-| GET /monitor                    | 일정, 활성 작업, 알림                                                                                                    |
-| GET /diff?a={이전ID}&b={현재ID} | 차이 PNG와 X-Changed, X-Total, X-Regions 헤더                                                                            |
-| GET /text?a={이전ID}&b={현재ID} | 추가·삭제 텍스트                                                                                                         |
+| 요청                                        | 결과                                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| GET /shots                                  | 최신순 캡처 기록                                                                                                         |
+| POST /shots                                 | url, mode(desktop 또는 mobile) 필수. selector, fullPage, ignore 배열 선택. selector와 fullPage는 함께 지정하지 않습니다. |
+| GET /shots/{id}/image                       | 원본 PNG                                                                                                                 |
+| DELETE /shots/{id}                          | 해당 기록과 연결 알림 삭제                                                                                               |
+| POST /shots/{id}/baseline                   | 기준 고정 또는 해제                                                                                                      |
+| POST /shots/{id}/schedule                   | JSON 본문 예시 `{"minutes":15,"threshold":1,"enabled":true}`                                                             |
+| POST /shots/{id}/check                      | 활성 일정 즉시 확인                                                                                                      |
+| POST /gif?from={시작ID}&to={끝ID}&delay=500 | 시간순 GIF. 같은 조건의 연속 2~60장, 간격은 250, 500, 1000, 2000ms                                                       |
+| POST /retention?id={기록ID}&keep=10         | 최신 10장과 고정 기준을 제외한 삭제 예정 수량, 바이트, 기간, 확인 토큰                                                   |
+| POST /prune?token={확인토큰}                | 마지막 미리보기와 대상이 같을 때만 삭제. 토큰은 5분간 한 번 사용 가능                                                    |
+| GET /monitor                                | 일정, 활성 작업, 알림                                                                                                    |
+| GET /diff?a={이전ID}&b={현재ID}             | 차이 PNG와 X-Changed, X-Total, X-Regions 헤더                                                                            |
+| GET /text?a={이전ID}&b={현재ID}             | 추가·삭제 텍스트                                                                                                         |
 
 X-Regions는 JSON 문자열입니다. width와 height는 비교 화면 크기, count는 전체 영역 수, boxes는 변경 픽셀이 많은 상위 40곳입니다. 각 항목에는 왼쪽 위를 원점으로 한 x, y와 width, height, pixels(실제 변경 픽셀 수)가 들어 있습니다.
 
