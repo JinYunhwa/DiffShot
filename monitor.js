@@ -1,8 +1,8 @@
 import { key } from './watches.js'
 import { compare } from './compare.js'
-import { capture } from './capture.js'
+import { snapshot } from './capture.js'
 
-export function monitor(db, plans, take = capture) {
+export function monitor(db, plans, take = snapshot) {
   let active = null
   async function check(job = plans.due()) {
     if (active || !job?.enabled || plans.get(job) !== job) return
@@ -10,11 +10,12 @@ export function monitor(db, plans, take = capture) {
     try {
       const previous = db.list().find((s) => key(s) === key(job))
       if (!previous) throw Error('기준 캡처를 찾을 수 없습니다.')
-      const png = await take(job.url, job.mode)
+      const result=await take(job.url, job.mode,undefined,job.options)
+      const png=result.png??result
       // A user may pause or reconfigure a check while Chrome loads.
       if (plans.get(job) !== job) return
       const { count, total } = compare(db.read(previous.id), png, false)
-      const after = count ? db.add(job.url, job.mode, png).id : null
+      const after = count ? db.add(job.url, job.mode, png,job.options,result.text).id : null
       plans.complete(job, {
         rate: (100 * count) / total,
         before: previous.id,
@@ -28,3 +29,4 @@ export function monitor(db, plans, take = capture) {
   }
   return { check, active: () => active }
 }
+

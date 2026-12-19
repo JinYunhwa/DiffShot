@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const key = (s) => s.mode + ' ' + s.url
+import {key} from './public/profile.js'
+export {key}
 export function watches(dir, clock = Date.now) {
   const file = join(dir, 'watches.json')
   let state = existsSync(file)
@@ -36,7 +37,7 @@ export function watches(dir, clock = Date.now) {
       const job = {
         ...get(shot),
         url: shot.url,
-        mode: shot.mode,
+        mode: shot.mode, options:shot.options,
         minutes,
         threshold,
         enabled,
@@ -91,3 +92,4 @@ export function watches(dir, clock = Date.now) {
         .sort((a, b) => a.next - b.next)[0],
   }
 }
+

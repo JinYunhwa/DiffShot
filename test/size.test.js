@@ -1,3 +1,4 @@
+import {key} from '../public/profile.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PNG} from 'pngjs'
@@ -11,3 +12,9 @@ test('white extensions count in either direction',()=>{
  assert.equal(PNG.sync.read(r.png).data.at(-3),36)
  }
 })
+test('legacy viewport history stays independent of new scopes',()=>{
+ const old={url:'https://example.org/',mode:'desktop'}
+ assert.equal(key(old),key({...old,options:{ignore:[]}}))
+ assert.notEqual(key(old),key({...old,options:{fullPage:true}}))
+})
+

@@ -3,7 +3,8 @@ import { monitor } from './monitor.js'
 import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
-import { capture, normalize, sizes } from './capture.js'
+import {profile} from './public/profile.js'
+import { snapshot, normalize, sizes } from './capture.js'
 import { compare } from './compare.js'
 import { library } from './store.js'
 
@@ -14,6 +15,7 @@ const db = library(dir)
 const plans = watches(dir)
 const worker = monitor(db, plans)
 const assets = {
+  '/profile.js':'text/javascript',
   '/icon.svg': 'image/svg+xml',
   '/demo/stats.json': 'application/json',
   '/demo/before.png': 'image/png',
@@ -63,6 +65,7 @@ const server = createServer(async (req, res) => {
           latest: db.list()[0]?.id,
         })
       if (p === '/shots') return send(db.list())
+      if(p==='/text')return send({text:db.text(q.get('id'))})
       if (p === '/image') return send(db.read(q.get('id')), 'image/png')
       if (p === '/diff') {
         const { png, count, total } = compare(
@@ -116,7 +119,9 @@ const server = createServer(async (req, res) => {
         const url = normalize(q.get('url'))
         busy = true
         try {
-          return send(db.add(url, mode, await capture(url, mode)))
+          const options=profile({selector:q.get('selector'),fullPage:q.get('fullPage')==='true',ignore:q.getAll('ignore')})
+          const {png,text}=await snapshot(url,mode,undefined,options)
+          return send(db.add(url,mode,png,options,text))
         } finally {
           busy = false
         }
@@ -141,3 +146,4 @@ server.on('listening', () => {
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+

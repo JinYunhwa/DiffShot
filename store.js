@@ -9,6 +9,7 @@ import {
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
+import {key} from './public/profile.js'
 export function library(dir) {
   mkdirSync(dir, { recursive: true })
   const index = join(dir, 'index.json')
@@ -28,11 +29,16 @@ export function library(dir) {
   }
   return {
     list: () => items,
-    add(url, mode, png) {
-      const shot = { id: randomUUID(), url, mode, time: Date.now() }
+    add(url, mode, png,options,text) {
+      const shot = { id: randomUUID(), url, mode, time: Date.now(),options }
       writeFileSync(path(shot.id), png)
+      if(typeof text==='string')writeFileSync(join(dir,shot.id+'.txt'),text)
       commit([shot, ...items])
       return shot
+    },
+    text(id){
+      const file=join(dir,find(id).id+'.txt')
+      return existsSync(file)?readFileSync(file,'utf8'):null
     },
     read(id) {
       return readFileSync(path(find(id).id))
@@ -40,7 +46,7 @@ export function library(dir) {
     pair(a, b) {
       const x = find(a),
         y = find(b)
-      if (x.mode !== y.mode || x.url !== y.url || a === b)
+      if (key(x)!==key(y) || a === b)
         throw Error('같은 조건의 기록 두 개를 선택하세요.')
       return [readFileSync(path(a)), readFileSync(path(b))]
     },
@@ -48,6 +54,9 @@ export function library(dir) {
       find(id)
       commit(items.filter((x) => x.id !== id))
       unlinkSync(path(id))
+      const file=join(dir,id+'.txt')
+      if(existsSync(file))unlinkSync(file)
     },
   }
 }
+
