@@ -165,5 +165,36 @@
       </article>
     </div>
   </main>
+  <dialog id="magnifier" aria-labelledby="cropTitle">
+    <div class="row">
+      <h2 id="cropTitle">변경 영역</h2>
+      <button id="closeCrop">닫기</button>
+    </div>
+    <div id="cropInfo" role="status"></div>
+    <div id="crops">
+      <figure>
+        <figcaption>이전</figcaption>
+        <canvas id="cropBefore" aria-label="이전 화면 확대"></canvas>
+      </figure>
+      <figure>
+        <figcaption>현재</figcaption>
+        <canvas id="cropAfter" aria-label="현재 화면 확대"></canvas>
+      </figure>
+    </div>
+    <div class="row">
+      <label
+        >배율
+        <select id="scale">
+          <option value="0">영역 맞춤</option>
+          <option value="1">100%</option>
+          <option value="2">200%</option>
+          <option value="4">400%</option>
+          <option value="8">800%</option>
+        </select></label
+      >
+      <button id="recenter">가운데로</button>
+      <small>드래그하면 두 화면이 함께 이동합니다.</small>
+    </div>
+  </dialog>
   <script type="module" src="/app.js"></script>
 </html>

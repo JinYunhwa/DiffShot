@@ -493,6 +493,54 @@ dialog {
   max-height: 78vh;
   color: inherit;
 }
+#magnifier {
+  width: min(1200px, 96vw);
+  max-height: 94dvh;
+  padding: 20px;
+}
+#cropInfo {
+  color: #676b84;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+#crops {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+#crops figure {
+  min-width: 0;
+  margin: 0;
+}
+#crops figcaption {
+  font-weight: 600;
+  margin: 6px 0;
+}
+#crops canvas {
+  display: block;
+  width: 100%;
+  height: min(52vh, 520px);
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+  background: repeating-conic-gradient(#eef0f6 0 25%, #fafbff 0 50%) 0/16px 16px;
+}
+#crops canvas:active {
+  cursor: grabbing;
+}
+@media (max-width: 680px) {
+  #crops {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #crops canvas {
+    height: 25dvh;
+  }
+  #magnifier {
+    padding: 12px;
+  }
+}
 dialog::backdrop {
   background: #13153655;
 }
