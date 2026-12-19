@@ -1,0 +1,19 @@
+{
+  "name": "diffshot",
+  "version": "0.1.0",
+  "description": "Local visual change tracking for web pages",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}
