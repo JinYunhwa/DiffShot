@@ -132,6 +132,7 @@ function choose(item,previous) {
     const meta = document.createElement('small')
     meta.textContent = label(shot.mode)
     button.append(meta)
+    button.dataset.site=key(shot)
     button.onclick = () => choose(shot)
     button.classList.toggle('active', b && key(shot)===key(b))
     $('sites').append(button)
@@ -144,6 +145,7 @@ function choose(item,previous) {
     : '데스크톱 · 1280 × 800　|　가운데 선을 움직여 이전과 현재를 비교하세요.'
   $('repeat').hidden = $('remove').hidden = !b
   $('stage').style.maxWidth = b?.mode === 'mobile' ? '390px' : '100%'
+  paintWatch()
   historyControls()
   render().catch(error)
 }
@@ -159,6 +161,7 @@ async function mutate(path) {
     : '삭제 중…'
   try {
     const result = await (await request(path, true)).json()
+    await poll()
     await refresh(result.id)
   } catch (e) {
     error(e)
@@ -193,6 +196,11 @@ function setupWatch(){
  paintWatch()
 }
 function paintWatch(){
+ for(const button of $('sites').children){
+   const job=state.jobs.find(j=>key(j)===button.dataset.site)
+   const status=job?.enabled?(job.error?'확인 실패':'감시 중'):job?'일시정지':''
+   button.dataset.status=status
+ }
  if(!b)return
  const job=jobFor(b)
  const on=!!job?.enabled
@@ -294,15 +302,20 @@ $('bell').onclick=()=>$('inbox').showModal()
 $('closeInbox').onclick=()=>$('inbox').close()
 $('allRead').onclick=()=>request('/read?id=all',true).then(poll).catch(error)
 $('newShot').onclick=()=>refresh().catch(error)
+let pollNumber=0
 async function poll(){
- state=await (await request('/monitor')).json()
+ const token=++pollNumber
+ const updated=await (await request('/monitor')).json()
+ if(token!==pollNumber)return
+ state=updated
  inbox()
  notify()
  $('newShot').hidden=!state.latest||state.latest===shots[0]?.id
  paintWatch()
 }
-poll().then(()=>refresh()).catch(error)
+poll().then(()=>refresh()).catch(async()=>{await refresh();error(Error('모니터링 서버에 연결할 수 없습니다. v0.2 실행 주소를 확인하세요.'))})
 setInterval(()=>poll().catch(error),4000)
+
 
 
 
