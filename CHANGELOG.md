@@ -2,6 +2,8 @@
 
 ## main · 미출시
 
+- 변경 영역 표시, 전후 동시 확대, API 및 CLI의 영역별 변경 통계
+
 - 전체 페이지, CSS 선택자, 요소 제외, 기준 고정, 텍스트 비교
 - CLI 일괄 검사, HTML 보고서, GitHub Actions와 Docker Compose
 - HTTP API, Slack·Discord 웹훅, MCP 검토 도구

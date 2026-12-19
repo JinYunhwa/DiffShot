@@ -26,8 +26,10 @@ Invoke-RestMethod -Uri "$base/shots/$($shot.id)/image" -OutFile 'capture.png'
 | POST /shots/{id}/schedule       | JSON 본문 예시 `{"minutes":15,"threshold":1,"enabled":true}`                                                             |
 | POST /shots/{id}/check          | 활성 일정 즉시 확인                                                                                                      |
 | GET /monitor                    | 일정, 활성 작업, 알림                                                                                                    |
-| GET /diff?a={이전ID}&b={현재ID} | 차이 PNG와 X-Changed, X-Total 헤더                                                                                       |
+| GET /diff?a={이전ID}&b={현재ID} | 차이 PNG와 X-Changed, X-Total, X-Regions 헤더                                                                            |
 | GET /text?a={이전ID}&b={현재ID} | 추가·삭제 텍스트                                                                                                         |
+
+X-Regions는 JSON 문자열입니다. width와 height는 비교 화면 크기, count는 전체 영역 수, boxes는 변경 픽셀이 많은 상위 40곳입니다. 각 항목에는 왼쪽 위를 원점으로 한 x, y와 width, height, pixels(실제 변경 픽셀 수)가 들어 있습니다.
 
 캡처 중 충돌은 HTTP 409입니다. 요청 오류의 JSON 응답에서 error를 확인하세요.
 
