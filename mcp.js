@@ -3,7 +3,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-const server = new McpServer({ name: 'diffshot', version: '1.0.0' })
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+)
+const server = new McpServer({ name: 'diffshot', version })
 const dir = join(process.cwd(), '.diffshot')
 function rows() {
   return JSON.parse(readFileSync(join(dir, 'results', 'summary.json'), 'utf8'))
