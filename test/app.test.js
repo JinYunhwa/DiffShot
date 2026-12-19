@@ -26,7 +26,7 @@ test(
     const target = createServer((req, res) => {
       res.setHeader('Content-Type', 'text/html')
       res.end(
-        '<meta name="viewport" content="width=device-width"><body style="background:' +
+        '<meta name="viewport" content="width=device-width"><body style="min-height:120px;background:' +
           color +
           '">',
       )
@@ -153,6 +153,18 @@ test(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     )
+    await page.click('#options summary')
+    await page.selectOption('#scope','element')
+    await page.fill('#selector','body')
+    await page.fill('#ignore','.ad')
+    await page.fill('#url','http://127.0.0.1:'+target.address().port)
+    await page.click('#capture')
+    await page.locator('#detail').filter({hasText:'body · 제외 .ad'}).waitFor({timeout:6000})
+    await page.click('#pin')
+    await wait('★ 기준 해제')
+    await page.click('#repeat')
+    await page.locator('#stats').filter({hasText:'0.00%'}).waitFor({timeout:6000})
     assert.deepEqual(errors, [])
   },
 )
+

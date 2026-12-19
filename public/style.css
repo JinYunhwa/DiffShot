@@ -185,6 +185,13 @@ h2 {
   background: white;
   box-shadow: 0 1px 4px #1824421a;
 }
+#options{margin:-6px 0 18px;padding:10px 14px;background:white;border:1px solid #e1e4ef;border-radius:12px}
+summary,#pin{cursor:pointer;color:#5941dc;font-size:13px;font-weight:600}
+#options .row{margin-top:12px}
+#options input,textarea{flex:1;min-width:160px;max-width:100%;font:inherit;border:1px solid #dcdcea;padding:9px;border-radius:8px}
+#stage.split{display:grid}
+#stage.split img{grid-area:1/1;position:static;min-width:0}
+#stage.split #after{clip-path:inset(0 0 0 var(--pos,50%))}
 #stage {
   position: relative;
   margin: auto;
@@ -417,3 +424,4 @@ dialog::backdrop {
 #sites button[data-status='일시정지']::after {
   color: #76788b;
 }
+
