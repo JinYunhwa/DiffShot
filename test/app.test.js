@@ -161,11 +161,12 @@ test(
     await page.click('#capture')
     await page.locator('#detail').filter({hasText:'body · 제외 .ad'}).waitFor({timeout:6000})
     await page.click('#pin')
-    await wait('★ 기준 해제')
+    await wait('★ 기준 #1 해제')
     await page.click('#repeat')
     await page.locator('#stats').filter({hasText:'0.00%'}).waitFor({timeout:6000})
     assert.deepEqual(errors, [])
   },
 )
+
 
 

@@ -33,7 +33,23 @@ function show(next) {
     old = src(a, 'before')
   $('after').src = view === 'diff' ? diff : view === 'before' ? old : current
   for (const id of ['before', 'line', 'slider']) $(id).hidden = view !== 'split'
-  if (view === 'split') $('before').src = old
+  const stage=$('stage')
+  stage.style.removeProperty('aspect-ratio')
+  stage.style.removeProperty('--old-width')
+  stage.style.removeProperty('--new-width')
+  if(view==='split'){
+    $('before').src=old
+    const token=revision
+    Promise.all([$('before').decode(),$('after').decode()]).then(()=>{
+      if(token!==revision||view!=='split')return
+      const left=$('before'),right=$('after')
+      const w=Math.max(left.naturalWidth,right.naturalWidth)
+      const h=Math.max(left.naturalHeight,right.naturalHeight)
+      stage.style.aspectRatio=w+'/'+h
+      stage.style.setProperty('--old-width',100*left.naturalWidth/w+'%')
+      stage.style.setProperty('--new-width',100*right.naturalWidth/w+'%')
+    }).catch(()=>{})
+  }
   $('save').href = $('after').src
   $('save').download =
     'diffshot-' + (view === 'split' ? 'after' : view) + '.png'
@@ -64,7 +80,8 @@ async function render() {
   $('words').hidden=!a
   const token = ++revision
   $('pin').hidden=!b
-  $('pin').textContent=b?.baseline?'★ 기준 해제':'☆ 현재 화면을 기준으로 고정'
+  const fixed=group.find(s=>s.baseline)
+  $('pin').textContent=fixed?'★ 기준 #'+(group.length-group.indexOf(fixed))+' 해제':'☆ 현재 화면을 기준으로 고정'
   if (diff?.startsWith('blob:')) URL.revokeObjectURL(diff)
   diff = '/demo/diff.png'
   $('stats').textContent = '비교 중…'
@@ -194,7 +211,7 @@ async function mutate(path) {
   }
 }
 $('pin').onclick=async()=>{
- try{await request('/baseline?id='+b.id,true);await refresh(b.id)}catch(e){error(e)}
+ try{await request('/baseline?id='+(group.find(s=>s.baseline)||b).id,true);await refresh(b.id)}catch(e){error(e)}
 }
 $('scope').onchange=()=>{$('selector').hidden=$('scope').value!=='element'}
 function take(url,mode,opts={}){
@@ -416,5 +433,6 @@ poll()
     )
   })
 setInterval(() => poll().catch(error), 4000)
+
 
 
