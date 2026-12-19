@@ -1,8 +1,9 @@
+import {deliver} from './notify.js'
 import { key } from './watches.js'
 import { compare } from './compare.js'
 import { snapshot } from './capture.js'
 
-export function monitor(db, plans, take = snapshot) {
+export function monitor(db, plans, take = snapshot,send=deliver) {
   let active = null
   async function check(job = plans.due()) {
     if (active || !job?.enabled || plans.get(job) !== job) return
@@ -23,6 +24,12 @@ export function monitor(db, plans, take = snapshot) {
         before: base.id,
         after,
       })
+      const alert=plans.state().alerts[0]
+      if(after&&alert?.after===after){
+        for(const result of await send(alert)){
+          if(!result.ok)console.warn(result.service+' 웹훅 전송 실패')
+        }
+      }
     } catch (e) {
       plans.complete(job, { error: e.message.split('\n')[0].slice(0, 180) })
     } finally {
@@ -31,5 +38,6 @@ export function monitor(db, plans, take = snapshot) {
   }
   return { check, active: () => active }
 }
+
 
 
