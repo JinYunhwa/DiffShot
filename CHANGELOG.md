@@ -1,0 +1,15 @@
+# 변경 기록
+
+## main · 미출시
+
+- 전체 페이지, CSS 선택자, 요소 제외, 기준 고정, 텍스트 비교
+- CLI 일괄 검사, HTML 보고서, GitHub Actions와 Docker Compose
+- HTTP API, Slack·Discord 웹훅, MCP 검토 도구
+
+## [0.2.0](https://github.com/JinYunhwa/DiffShot/releases/tag/v0.2.0)
+
+예약 캡처와 변경 알림을 추가했습니다.
+
+## [0.1.0](https://github.com/JinYunhwa/DiffShot/releases/tag/v0.1.0)
+
+데스크톱과 모바일 캡처, 슬라이더와 픽셀 비교를 제공합니다.
