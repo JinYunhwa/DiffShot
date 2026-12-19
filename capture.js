@@ -33,14 +33,16 @@ async function launch() {
   )
 }
 
-export async function capture(url,mode,fixture,options){
- return (await snapshot(url,mode,fixture,options)).png
+export async function capture(url, mode, fixture, options) {
+  return (await snapshot(url, mode, fixture, options)).png
 }
-export async function snapshot(url, mode, fixture, options={}) {
-  const [width,height]=options.viewport||sizes[mode]
-  if(![width,height].every(x=>Number.isInteger(x)&&x>0&&x<=4096))throw Error('화면 너비와 높이는 1~4096 사이의 정수여야 합니다.')
-  const {selector,fullPage=false}=options
-  if(selector&&fullPage)throw Error('전체 페이지와 요소 캡처 중 하나를 선택하세요.')
+export async function snapshot(url, mode, fixture, options = {}) {
+  const [width, height] = options.viewport || sizes[mode]
+  if (![width, height].every((x) => Number.isInteger(x) && x > 0 && x <= 4096))
+    throw Error('화면 너비와 높이는 1~4096 사이의 정수여야 합니다.')
+  const { selector, fullPage = false } = options
+  if (selector && fullPage)
+    throw Error('전체 페이지와 요소 캡처 중 하나를 선택하세요.')
   const browser = await launch()
   try {
     const page = await browser.newPage({
@@ -59,26 +61,46 @@ export async function snapshot(url, mode, fixture, options={}) {
       await page.waitForLoadState('load', { timeout: 4000 }).catch(() => {})
       await page.waitForTimeout(650)
     }
-    const target=selector?page.locator('css='+selector):null
-    if(target&&await target.count()!==1)throw Error('캡처 대상과 일치하는 요소가 정확히 하나여야 합니다.')
-    const ignore=options.ignore||[]
-    if(!Array.isArray(ignore)||ignore.some(x=>typeof x!=='string'||!x.trim()))throw Error('제외할 CSS 선택자를 확인하세요.')
-    await page.evaluate(selectors=>{
-      for(const selector of selectors){
-        for(const el of document.querySelectorAll(selector)){
-          for(const node of [el,...el.querySelectorAll('*')])node.style.setProperty('visibility','hidden','important')
+    const target = selector ? page.locator('css=' + selector) : null
+    if (target && (await target.count()) !== 1)
+      throw Error('캡처 대상과 일치하는 요소가 정확히 하나여야 합니다.')
+    const ignore = options.ignore || []
+    if (
+      !Array.isArray(ignore) ||
+      ignore.some((x) => typeof x !== 'string' || !x.trim())
+    )
+      throw Error('제외할 CSS 선택자를 확인하세요.')
+    await page.evaluate((selectors) => {
+      for (const selector of selectors) {
+        for (const el of document.querySelectorAll(selector)) {
+          for (const node of [el, ...el.querySelectorAll('*')])
+            node.style.setProperty('visibility', 'hidden', 'important')
         }
       }
-    },ignore)
-    const text=await (target||page.locator('body')).innerText()
-    const box=target?await target.boundingBox():fullPage?await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})):{width,height}
-    if(!box||box.width*box.height>20000000||Math.max(box.width,box.height)>30000)throw Error('대상이 보이지 않거나 너무 큽니다. CSS 선택자로 범위를 좁혀 주세요.')
-    const opts={animations:'disabled',caret:'hide'}
-    const png=target?await target.screenshot(opts):await page.screenshot({...opts,fullPage})
-    return {png,text:text.slice(0,50000)}
+    }, ignore)
+    const text = await (target || page.locator('body')).innerText()
+    const box = target
+      ? await target.boundingBox()
+      : fullPage
+        ? await page.evaluate(() => ({
+            width: document.documentElement.scrollWidth,
+            height: document.documentElement.scrollHeight,
+          }))
+        : { width, height }
+    if (
+      !box ||
+      box.width * box.height > 20000000 ||
+      Math.max(box.width, box.height) > 30000
+    )
+      throw Error(
+        '대상이 보이지 않거나 너무 큽니다. CSS 선택자로 범위를 좁혀 주세요.',
+      )
+    const opts = { animations: 'disabled', caret: 'hide' }
+    const png = target
+      ? await target.screenshot(opts)
+      : await page.screenshot({ ...opts, fullPage })
+    return { png, text: text.slice(0, 50000) }
   } finally {
     await browser.close()
   }
 }
-
-

@@ -1,1 +1,8 @@
-{"baseUrl":"http://127.0.0.1:14327","viewports":[{"width":600,"height":300},{"width":320,"height":480}],"pages":[{"name":"Layout","path":"/"}]}
+{
+  "baseUrl": "http://127.0.0.1:14327",
+  "viewports": [
+    { "width": 600, "height": 300 },
+    { "width": 320, "height": 480 }
+  ],
+  "pages": [{ "name": "Layout", "path": "/" }]
+}

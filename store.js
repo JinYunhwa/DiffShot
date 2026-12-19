@@ -9,7 +9,7 @@ import {
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-import {key} from './public/profile.js'
+import { key } from './public/profile.js'
 export function library(dir) {
   mkdirSync(dir, { recursive: true })
   const index = join(dir, 'index.json')
@@ -29,20 +29,27 @@ export function library(dir) {
   }
   return {
     list: () => items,
-    pin(id){
-      const ref=find(id)
-      commit(items.map(s=>key(s)===key(ref)?{...s,baseline:s.id===id&&!ref.baseline}:s))
+    pin(id) {
+      const ref = find(id)
+      commit(
+        items.map((s) =>
+          key(s) === key(ref)
+            ? { ...s, baseline: s.id === id && !ref.baseline }
+            : s,
+        ),
+      )
     },
-    add(url, mode, png,options,text) {
-      const shot = { id: randomUUID(), url, mode, time: Date.now(),options }
+    add(url, mode, png, options, text) {
+      const shot = { id: randomUUID(), url, mode, time: Date.now(), options }
       writeFileSync(path(shot.id), png)
-      if(typeof text==='string')writeFileSync(join(dir,shot.id+'.txt'),text)
+      if (typeof text === 'string')
+        writeFileSync(join(dir, shot.id + '.txt'), text)
       commit([shot, ...items])
       return shot
     },
-    text(id){
-      const file=join(dir,find(id).id+'.txt')
-      return existsSync(file)?readFileSync(file,'utf8'):null
+    text(id) {
+      const file = join(dir, find(id).id + '.txt')
+      return existsSync(file) ? readFileSync(file, 'utf8') : null
     },
     read(id) {
       return readFileSync(path(find(id).id))
@@ -50,7 +57,7 @@ export function library(dir) {
     pair(a, b) {
       const x = find(a),
         y = find(b)
-      if (key(x)!==key(y) || a === b)
+      if (key(x) !== key(y) || a === b)
         throw Error('같은 조건의 기록 두 개를 선택하세요.')
       return [readFileSync(path(a)), readFileSync(path(b))]
     },
@@ -58,10 +65,8 @@ export function library(dir) {
       find(id)
       commit(items.filter((x) => x.id !== id))
       unlinkSync(path(id))
-      const file=join(dir,id+'.txt')
-      if(existsSync(file))unlinkSync(file)
+      const file = join(dir, id + '.txt')
+      if (existsSync(file)) unlinkSync(file)
     },
   }
 }
-
-

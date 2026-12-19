@@ -132,4 +132,3 @@ Chrome과 Edge가 모두 없다면 `npx playwright install chromium`을 실행�
 ## 라이선스
 
 [MIT](LICENSE)
-

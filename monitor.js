@@ -1,9 +1,9 @@
-import {deliver} from './notify.js'
+import { deliver } from './notify.js'
 import { key } from './watches.js'
 import { compare } from './compare.js'
 import { snapshot } from './capture.js'
 
-export function monitor(db, plans, take = snapshot,send=async()=>[]) {
+export function monitor(db, plans, take = snapshot, send = async () => []) {
   let active = null
   async function check(job = plans.due()) {
     if (active || !job?.enabled || plans.get(job) !== job) return
@@ -11,23 +11,27 @@ export function monitor(db, plans, take = snapshot,send=async()=>[]) {
     try {
       const previous = db.list().find((s) => key(s) === key(job))
       if (!previous) throw Error('기준 캡처를 찾을 수 없습니다.')
-      const result=await take(job.url, job.mode,undefined,job.options)
-      const png=result.png??result
+      const result = await take(job.url, job.mode, undefined, job.options)
+      const png = result.png ?? result
       // A user may pause or reconfigure a check while Chrome loads.
       if (plans.get(job) !== job) return
-      const base=db.list().find(s=>s.baseline&&key(s)===key(job))||previous
-      const latest=compare(db.read(previous.id),png,false)
-      const {count,total}=base===previous?latest:compare(db.read(base.id),png,false)
-      const after = latest.count ? db.add(job.url, job.mode, png,job.options,result.text).id : null
+      const base =
+        db.list().find((s) => s.baseline && key(s) === key(job)) || previous
+      const latest = compare(db.read(previous.id), png, false)
+      const { count, total } =
+        base === previous ? latest : compare(db.read(base.id), png, false)
+      const after = latest.count
+        ? db.add(job.url, job.mode, png, job.options, result.text).id
+        : null
       plans.complete(job, {
         rate: (100 * count) / total,
         before: base.id,
         after,
       })
-      const alert=plans.state().alerts[0]
-      if(after&&alert?.after===after){
-        for(const result of await send(alert)){
-          if(!result.ok)console.warn(result.service+' 웹훅 전송 실패')
+      const alert = plans.state().alerts[0]
+      if (after && alert?.after === after) {
+        for (const result of await send(alert)) {
+          if (!result.ok) console.warn(result.service + ' 웹훅 전송 실패')
         }
       }
     } catch (e) {
@@ -38,7 +42,3 @@ export function monitor(db, plans, take = snapshot,send=async()=>[]) {
   }
   return { check, active: () => active }
 }
-
-
-
-

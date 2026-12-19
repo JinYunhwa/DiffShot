@@ -8,7 +8,7 @@ let shots = [],
   revision = 0
 const label = (mode) =>
   mode === 'mobile' ? '모바일 · 390 × 844' : '데스크톱 · 1280 × 800'
-import {key,scope} from './profile.js'
+import { key, scope } from './profile.js'
 const src = (x, side) => (x ? '/image?id=' + x.id : '/demo/' + side + '.png')
 async function request(path, post = false) {
   const res = await fetch(
@@ -23,7 +23,7 @@ function error(e) {
 }
 function show(next) {
   view = next
-  $('stage').classList.toggle('split',view==='split')
+  $('stage').classList.toggle('split', view === 'split')
   for (const btn of $('tabs').children) {
     btn.classList.toggle('active', btn.dataset.view === view)
     btn.setAttribute('aria-pressed', btn.dataset.view === view)
@@ -33,22 +33,25 @@ function show(next) {
     old = src(a, 'before')
   $('after').src = view === 'diff' ? diff : view === 'before' ? old : current
   for (const id of ['before', 'line', 'slider']) $(id).hidden = view !== 'split'
-  const stage=$('stage')
+  const stage = $('stage')
   stage.style.removeProperty('aspect-ratio')
   stage.style.removeProperty('--old-width')
   stage.style.removeProperty('--new-width')
-  if(view==='split'){
-    $('before').src=old
-    const token=revision
-    Promise.all([$('before').decode(),$('after').decode()]).then(()=>{
-      if(token!==revision||view!=='split')return
-      const left=$('before'),right=$('after')
-      const w=Math.max(left.naturalWidth,right.naturalWidth)
-      const h=Math.max(left.naturalHeight,right.naturalHeight)
-      stage.style.aspectRatio=w+'/'+h
-      stage.style.setProperty('--old-width',left.naturalWidth/w)
-      stage.style.setProperty('--new-width',right.naturalWidth/w)
-    }).catch(()=>{})
+  if (view === 'split') {
+    $('before').src = old
+    const token = revision
+    Promise.all([$('before').decode(), $('after').decode()])
+      .then(() => {
+        if (token !== revision || view !== 'split') return
+        const left = $('before'),
+          right = $('after')
+        const w = Math.max(left.naturalWidth, right.naturalWidth)
+        const h = Math.max(left.naturalHeight, right.naturalHeight)
+        stage.style.aspectRatio = w + '/' + h
+        stage.style.setProperty('--old-width', left.naturalWidth / w)
+        stage.style.setProperty('--new-width', right.naturalWidth / w)
+      })
+      .catch(() => {})
   }
   $('save').href = $('after').src
   $('save').download =
@@ -60,28 +63,39 @@ $('slider').oninput = () =>
 $('tabs').onclick = (e) => {
   if (e.target.dataset.view) show(e.target.dataset.view)
 }
-$('words').ontoggle=async()=>{
- if(!$('words').open||!a)return
- const token=revision
- $('lines').textContent='확인 중…'
- try{
-  const {changes}=await (await request('/text?a='+a.id+'&b='+b.id)).json()
-  if(token!==revision)return
-  $('lines').textContent=changes===null?'텍스트가 없는 이전 버전 기록입니다.':changes.length?'':'텍스트 변경 없음'
-  for(const part of changes||[]){
-   const line=document.createElement(part.type==='ins'?'ins':'del')
-   line.textContent=(part.type==='ins'?'+ ':'− ')+part.text
-   $('lines').append(line)
+$('words').ontoggle = async () => {
+  if (!$('words').open || !a) return
+  const token = revision
+  $('lines').textContent = '확인 중…'
+  try {
+    const { changes } = await (
+      await request('/text?a=' + a.id + '&b=' + b.id)
+    ).json()
+    if (token !== revision) return
+    $('lines').textContent =
+      changes === null
+        ? '텍스트가 없는 이전 버전 기록입니다.'
+        : changes.length
+          ? ''
+          : '텍스트 변경 없음'
+    for (const part of changes || []) {
+      const line = document.createElement(part.type === 'ins' ? 'ins' : 'del')
+      line.textContent = (part.type === 'ins' ? '+ ' : '− ') + part.text
+      $('lines').append(line)
+    }
+  } catch (e) {
+    error(e)
   }
- }catch(e){error(e)}
 }
 async function render() {
-  $('words').open=false
-  $('words').hidden=!a
+  $('words').open = false
+  $('words').hidden = !a
   const token = ++revision
-  $('pin').hidden=!b
-  const fixed=group.find(s=>s.baseline)
-  $('pin').textContent=fixed?'★ 기준 #'+(group.length-group.indexOf(fixed))+' 해제':'☆ 현재 화면을 기준으로 고정'
+  $('pin').hidden = !b
+  const fixed = group.find((s) => s.baseline)
+  $('pin').textContent = fixed
+    ? '★ 기준 #' + (group.length - group.indexOf(fixed)) + ' 해제'
+    : '☆ 현재 화면을 기준으로 고정'
   if (diff?.startsWith('blob:')) URL.revokeObjectURL(diff)
   diff = '/demo/diff.png'
   $('stats').textContent = '비교 중…'
@@ -132,7 +146,15 @@ function historyControls() {
       const date = new Date(shot.time).toLocaleString('ko-KR', {
         hour12: false,
       })
-      const opt = new Option((shot.baseline?"★ ":"")+side + ' #' + (group.length - i) + ' · ' + date, i)
+      const opt = new Option(
+        (shot.baseline ? '★ ' : '') +
+          side +
+          ' #' +
+          (group.length - i) +
+          ' · ' +
+          date,
+        i,
+      )
       opt.selected = shot === (old ? a : b)
       opt.disabled = old
         ? i <= group.indexOf(b)
@@ -155,7 +177,7 @@ function historyControls() {
 function choose(item, previous) {
   group = item ? shots.filter((x) => key(x) === key(item)) : []
   ;[b, a] = group
-  a=group.slice(1).find(s=>s.baseline)||a
+  a = group.slice(1).find((s) => s.baseline) || a
   if (previous) {
     b = item
     a = previous
@@ -171,7 +193,7 @@ function choose(item, previous) {
     button.textContent = new URL(shot.url).host + new URL(shot.url).pathname
     button.title = shot.url
     const meta = document.createElement('small')
-    meta.textContent = label(shot.mode)+' · '+scope(shot)
+    meta.textContent = label(shot.mode) + ' · ' + scope(shot)
     button.append(meta)
     button.dataset.site = key(shot)
     button.onclick = () => choose(shot)
@@ -182,7 +204,7 @@ function choose(item, previous) {
   $('demo').classList.toggle('active', !b)
   $('name').textContent = b ? new URL(b.url).host : 'Roam · 샘플 비교'
   $('detail').textContent = b
-    ? label(b.mode)+' · '+scope(b)+'　'+b.url
+    ? label(b.mode) + ' · ' + scope(b) + '　' + b.url
     : '데스크톱 · 1280 × 800　|　가운데 선을 움직여 이전과 현재를 비교하세요.'
   $('repeat').hidden = $('remove').hidden = !b
   $('stage').style.maxWidth = b?.mode === 'mobile' ? '390px' : '100%'
@@ -210,23 +232,43 @@ async function mutate(path) {
     $('capture').disabled = $('repeat').disabled = $('remove').disabled = false
   }
 }
-$('pin').onclick=async()=>{
- try{await request('/baseline?id='+(group.find(s=>s.baseline)||b).id,true);await refresh(b.id)}catch(e){error(e)}
+$('pin').onclick = async () => {
+  try {
+    await request(
+      '/baseline?id=' + (group.find((s) => s.baseline) || b).id,
+      true,
+    )
+    await refresh(b.id)
+  } catch (e) {
+    error(e)
+  }
 }
-$('scope').onchange=()=>{$('selector').hidden=$('scope').value!=='element'}
-function take(url,mode,opts={}){
- const q=new URLSearchParams({url,mode,selector:opts.selector||'',fullPage:!!opts.fullPage})
- for(const item of opts.ignore||[])q.append('ignore',item)
- return mutate('/capture?'+q)
+$('scope').onchange = () => {
+  $('selector').hidden = $('scope').value !== 'element'
+}
+function take(url, mode, opts = {}) {
+  const q = new URLSearchParams({
+    url,
+    mode,
+    selector: opts.selector || '',
+    fullPage: !!opts.fullPage,
+  })
+  for (const item of opts.ignore || []) q.append('ignore', item)
+  return mutate('/capture?' + q)
 }
 document.querySelector('form').onsubmit = (e) => {
   e.preventDefault()
-  const type=$('scope').value
- const selector=type==='element'?$('selector').value.trim():''
- if(type==='element'&&!selector)return error(Error('대상 CSS 선택자를 입력하세요.'))
- take($('url').value,$('mode').value,{selector,fullPage:type==='full',ignore:$('ignore').value.split('\n')})
+  const type = $('scope').value
+  const selector = type === 'element' ? $('selector').value.trim() : ''
+  if (type === 'element' && !selector)
+    return error(Error('대상 CSS 선택자를 입력하세요.'))
+  take($('url').value, $('mode').value, {
+    selector,
+    fullPage: type === 'full',
+    ignore: $('ignore').value.split('\n'),
+  })
 }
-$('repeat').onclick = () => take(b.url,b.mode,b.options)
+$('repeat').onclick = () => take(b.url, b.mode, b.options)
 $('remove').onclick = () => {
   if (confirm('현재 선택된 캡처 한 장을 삭제할까요?'))
     mutate('/delete?id=' + b.id)
@@ -433,7 +475,3 @@ poll()
     )
   })
 setInterval(() => poll().catch(error), 4000)
-
-
-
-

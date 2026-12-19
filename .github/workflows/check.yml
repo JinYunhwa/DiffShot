@@ -44,5 +44,3 @@ jobs:
             .diffshot/results/summary.json
           include-hidden-files: true
           retention-days: 7
-
-

@@ -38,4 +38,3 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" DiffShot-*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
-

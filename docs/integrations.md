@@ -16,18 +16,18 @@ $shot = Invoke-RestMethod -Uri "$base/shots" -Method Post -Headers $headers -Con
 Invoke-RestMethod -Uri "$base/shots/$($shot.id)/image" -OutFile 'capture.png'
 ```
 
-| 요청 | 결과 |
-| --- | --- |
-| GET /shots | 최신순 캡처 기록 |
-| POST /shots | url, mode(desktop 또는 mobile) 필수. selector, fullPage, ignore 배열 선택. selector와 fullPage는 함께 지정하지 않습니다. |
-| GET /shots/{id}/image | 원본 PNG |
-| DELETE /shots/{id} | 해당 기록과 연결 알림 삭제 |
-| POST /shots/{id}/baseline | 기준 고정 또는 해제 |
-| POST /shots/{id}/schedule | JSON 본문 예시 `{"minutes":15,"threshold":1,"enabled":true}` |
-| POST /shots/{id}/check | 활성 일정 즉시 확인 |
-| GET /monitor | 일정, 활성 작업, 알림 |
-| GET /diff?a={이전ID}&b={현재ID} | 차이 PNG와 X-Changed, X-Total 헤더 |
-| GET /text?a={이전ID}&b={현재ID} | 추가·삭제 텍스트 |
+| 요청                            | 결과                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| GET /shots                      | 최신순 캡처 기록                                                                                                         |
+| POST /shots                     | url, mode(desktop 또는 mobile) 필수. selector, fullPage, ignore 배열 선택. selector와 fullPage는 함께 지정하지 않습니다. |
+| GET /shots/{id}/image           | 원본 PNG                                                                                                                 |
+| DELETE /shots/{id}              | 해당 기록과 연결 알림 삭제                                                                                               |
+| POST /shots/{id}/baseline       | 기준 고정 또는 해제                                                                                                      |
+| POST /shots/{id}/schedule       | JSON 본문 예시 `{"minutes":15,"threshold":1,"enabled":true}`                                                             |
+| POST /shots/{id}/check          | 활성 일정 즉시 확인                                                                                                      |
+| GET /monitor                    | 일정, 활성 작업, 알림                                                                                                    |
+| GET /diff?a={이전ID}&b={현재ID} | 차이 PNG와 X-Changed, X-Total 헤더                                                                                       |
+| GET /text?a={이전ID}&b={현재ID} | 추가·삭제 텍스트                                                                                                         |
 
 캡처 중 충돌은 HTTP 409입니다. 요청 오류의 JSON 응답에서 error를 확인하세요.
 
@@ -40,10 +40,17 @@ Invoke-RestMethod -Uri "$base/shots/$($shot.id)/image" -OutFile 'capture.png'
 `node cli.js test` 또는 `compare`로 보고서를 만든 후, 결과가 있는 프로젝트 폴더를 작업 디렉터리로 지정해 MCP 클라이언트에서 아래와 같이 stdio 서버를 등록하세요. 설치 경로는 환경에 맞게 수정하세요.
 
 ```json
-{"mcpServers":{"diffshot":{"command":"node","args":["F:/main/dev/DiffShot/mcp.js"],"cwd":"F:/main/dev/DiffShot"}}}
+{
+  "mcpServers": {
+    "diffshot": {
+      "command": "node",
+      "args": ["F:/main/dev/DiffShot/mcp.js"],
+      "cwd": "F:/main/dev/DiffShot"
+    }
+  }
+}
 ```
 
 - `diffshot_summary`는 ID와 변경률, 상태를 반환합니다.
 - `diffshot_review`는 보고서의 ID 하나에 대해 기준·현재·차이 PNG를 반환합니다.
 - `review_changes` 프롬프트로 이미지 입력이 가능한 클라이언트에 검토를 요청합니다. 분석은 연결된 모델이 수행합니다. 민감한 페이지의 이미지가 클라이언트에 전달되지 않도록 결과를 확인하세요.
-

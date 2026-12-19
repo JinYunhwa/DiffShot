@@ -39,10 +39,28 @@
       </select>
       <button class="primary" id="capture">＋ 새 캡처</button>
     </form>
-    <details id="options"><summary>캡처 범위 · 제외 설정</summary>
-    <div class="row"><select id="scope" aria-label="캡처 범위"><option value="screen">첫 화면</option><option value="full">전체 페이지</option><option value="element">특정 요소</option></select>
-    <input id="selector" aria-label="대상 CSS 선택자" placeholder="예: #price" hidden>
-    <textarea id="ignore" rows="2" aria-label="제외할 CSS 선택자" placeholder="제외할 CSS 선택자 (한 줄에 하나)"></textarea></div></details>
+    <details id="options">
+      <summary>캡처 범위 · 제외 설정</summary>
+      <div class="row">
+        <select id="scope" aria-label="캡처 범위">
+          <option value="screen">첫 화면</option>
+          <option value="full">전체 페이지</option>
+          <option value="element">특정 요소</option>
+        </select>
+        <input
+          id="selector"
+          aria-label="대상 CSS 선택자"
+          placeholder="예: #price"
+          hidden
+        />
+        <textarea
+          id="ignore"
+          rows="2"
+          aria-label="제외할 CSS 선택자"
+          placeholder="제외할 CSS 선택자 (한 줄에 하나)"
+        ></textarea>
+      </div>
+    </details>
     <dialog id="inbox" aria-labelledby="inboxTitle">
       <div class="row">
         <h2 id="inboxTitle">변경 알림</h2>
@@ -100,12 +118,13 @@
             <button class="primary" id="enable">시작</button>
             <button type="button" id="pause" hidden>일시정지</button>
             <div>
-              서버가 실행되는 동안 고정한 기준 또는 직전 화면과 비교합니다. 0%로 설정하면 작은
-              변화도 알립니다.
+              서버가 실행되는 동안 고정한 기준 또는 직전 화면과 비교합니다. 0%로
+              설정하면 작은 변화도 알립니다.
             </div>
           </form>
         </section>
-        <div class="row" id="history"></div><button id="pin" hidden>기준 고정</button>
+        <div class="row" id="history"></div>
+        <button id="pin" hidden>기준 고정</button>
         <div class="row tools">
           <div id="tabs">
             <button data-view="split">슬라이더</button
@@ -115,7 +134,10 @@
           </div>
           <a id="save" download>↓ PNG 저장</a>
         </div>
-        <details id="words" hidden><summary>텍스트 변경</summary><div id="lines"></div></details>
+        <details id="words" hidden>
+          <summary>텍스트 변경</summary>
+          <div id="lines"></div>
+        </details>
         <div id="stage">
           <img id="after" alt="현재 화면" /><img id="before" alt="이전 화면" />
           <div id="line"><b>‹　›</b></div>
@@ -135,5 +157,3 @@
   </main>
   <script type="module" src="/app.js"></script>
 </html>
-
-

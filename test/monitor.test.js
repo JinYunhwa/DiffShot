@@ -8,20 +8,24 @@ import { library } from '../store.js'
 import { watches } from '../watches.js'
 import { monitor } from '../monitor.js'
 
-test('a pinned baseline detects cumulative change without duplicate alerts',async t=>{
- const {db,shot,plans,tick}=fixture(t)
- db.pin(shot.id)
- plans.configure(shot,1,20,true)
- let n=10
- const worker=monitor(db,plans,async()=>image(n))
- tick();await worker.check()
- n=25;tick();await worker.check()
- tick();await worker.check()
- assert.equal(plans.state().alerts.length,1)
- assert.equal(plans.state().alerts[0].before,shot.id)
- assert.equal(plans.state().alerts[0].rate,25)
- db.pin(shot.id)
- assert.ok(!db.list().some(s=>s.baseline))
+test('a pinned baseline detects cumulative change without duplicate alerts', async (t) => {
+  const { db, shot, plans, tick } = fixture(t)
+  db.pin(shot.id)
+  plans.configure(shot, 1, 20, true)
+  let n = 10
+  const worker = monitor(db, plans, async () => image(n))
+  tick()
+  await worker.check()
+  n = 25
+  tick()
+  await worker.check()
+  tick()
+  await worker.check()
+  assert.equal(plans.state().alerts.length, 1)
+  assert.equal(plans.state().alerts[0].before, shot.id)
+  assert.equal(plans.state().alerts[0].rate, 25)
+  db.pin(shot.id)
+  assert.ok(!db.list().some((s) => s.baseline))
 })
 function image(n) {
   const png = new PNG({ width: 10, height: 10 })
@@ -98,4 +102,3 @@ test('serialize checks, discard paused work and recover from failures', async (t
   assert.equal(plans.get(shot).error, undefined)
   assert.equal(plans.state().alerts.length, 1)
 })
-

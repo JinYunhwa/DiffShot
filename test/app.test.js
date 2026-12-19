@@ -22,19 +22,27 @@ test(
   { timeout: 90000 },
   async (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'diffshot-'))
-    let dimensions='min-height:120px'
+    let dimensions = 'min-height:120px'
     let color = 'white'
     const target = createServer((req, res) => {
       res.setHeader('Content-Type', 'text/html')
       res.end(
-        '<meta name="viewport" content="width=device-width"><body style="'+dimensions+';background:' +
+        '<meta name="viewport" content="width=device-width"><body style="' +
+          dimensions +
+          ';background:' +
           color +
           '">',
       )
     }).listen(0, '127.0.0.1')
     await once(target, 'listening')
     const child = spawn(process.execPath, ['server.js'], {
-      env: { ...process.env, DIFFSHOT_SLACK_WEBHOOK:'',DIFFSHOT_DISCORD_WEBHOOK:'', PORT: '14317', DIFFSHOT_DATA: dir },
+      env: {
+        ...process.env,
+        DIFFSHOT_SLACK_WEBHOOK: '',
+        DIFFSHOT_DISCORD_WEBHOOK: '',
+        PORT: '14317',
+        DIFFSHOT_DATA: dir,
+      },
     })
     t.after(async () => {
       target.close()
@@ -155,26 +163,39 @@ test(
       ),
     )
     await page.click('#options summary')
-    await page.selectOption('#scope','element')
-    await page.fill('#selector','body')
-    await page.fill('#ignore','.ad')
-    await page.fill('#url','http://127.0.0.1:'+target.address().port)
+    await page.selectOption('#scope', 'element')
+    await page.fill('#selector', 'body')
+    await page.fill('#ignore', '.ad')
+    await page.fill('#url', 'http://127.0.0.1:' + target.address().port)
     await page.click('#capture')
-    await page.locator('#detail').filter({hasText:'body · 제외 .ad'}).waitFor({timeout:6000})
+    await page
+      .locator('#detail')
+      .filter({ hasText: 'body · 제외 .ad' })
+      .waitFor({ timeout: 6000 })
     await page.click('#pin')
     await wait('★ 기준 #1 해제')
     await page.click('#repeat')
-    await page.locator('#stats').filter({hasText:'0.00%'}).waitFor({timeout:6000})
-    dimensions='width:100px;height:60px'
+    await page
+      .locator('#stats')
+      .filter({ hasText: '0.00%' })
+      .waitFor({ timeout: 6000 })
+    dimensions = 'width:100px;height:60px'
     await page.click('#repeat')
-    await page.locator('#stats').filter({hasText:'100.00%'}).waitFor({state:'hidden'})
-    await page.waitForFunction(()=>document.querySelector('#after').naturalWidth===100&&document.querySelector('#stage').style.aspectRatio!=='')
-    const widths=await page.evaluate(()=>['after','before'].map(id=>document.getElementById(id).getBoundingClientRect().width))
-    assert.ok(widths[0]<widths[1]/2)
+    await page
+      .locator('#stats')
+      .filter({ hasText: '100.00%' })
+      .waitFor({ state: 'hidden' })
+    await page.waitForFunction(
+      () =>
+        document.querySelector('#after').naturalWidth === 100 &&
+        document.querySelector('#stage').style.aspectRatio !== '',
+    )
+    const widths = await page.evaluate(() =>
+      ['after', 'before'].map(
+        (id) => document.getElementById(id).getBoundingClientRect().width,
+      ),
+    )
+    assert.ok(widths[0] < widths[1] / 2)
     assert.deepEqual(errors, [])
   },
 )
-
-
-
-
