@@ -3,7 +3,7 @@ import { key } from './watches.js'
 import { compare } from './compare.js'
 import { snapshot } from './capture.js'
 
-export function monitor(db, plans, take = snapshot,send=deliver) {
+export function monitor(db, plans, take = snapshot,send=async()=>[]) {
   let active = null
   async function check(job = plans.due()) {
     if (active || !job?.enabled || plans.get(job) !== job) return
@@ -38,6 +38,7 @@ export function monitor(db, plans, take = snapshot,send=deliver) {
   }
   return { check, active: () => active }
 }
+
 
 
 

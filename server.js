@@ -15,7 +15,8 @@ let host = '127.0.0.1:' + port
 const dir = process.env.DIFFSHOT_DATA || '.data'
 const db = library(dir)
 const plans = watches(dir)
-const worker = monitor(db, plans)
+import {deliver} from './notify.js'
+const worker=monitor(db,plans,snapshot,deliver)
 const assets = {
   '/profile.js':'text/javascript',
   '/icon.svg': 'image/svg+xml',
@@ -78,6 +79,13 @@ const server = createServer(async (req, res) => {
         return send(png, 'image/png')
       }
     }
+    if(p==='/delete'&&req.method==='DELETE'&&req.headers['x-diffshot']==='1'){
+        if(busy||worker.active())return send({error:'캡처가 진행 중입니다.'},undefined,409)
+        const shot=db.list().find(s=>s.id===q.get('id'))
+        db.remove(q.get('id'))
+        plans.forget(shot,db.list())
+        return send({})
+      }
     if (req.method === 'POST' && req.headers['x-diffshot'] === '1') {
       if (p === '/read') {
         plans.mark(q.get('id'))
@@ -149,6 +157,8 @@ server.on('listening', () => {
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+
+
 
 
 

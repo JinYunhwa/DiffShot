@@ -14,7 +14,7 @@ const target = createServer((req, res) => {
 }).listen(0, '127.0.0.1')
 await once(target, 'listening')
 const child = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, DIFFSHOT_DATA: dir, PORT: '14319' },
+  env: { ...process.env, DIFFSHOT_SLACK_WEBHOOK:"",DIFFSHOT_DISCORD_WEBHOOK:"", DIFFSHOT_DATA: dir, PORT: '14319' },
 })
 try {
   await Promise.race([
@@ -63,3 +63,4 @@ try {
   }
   rmSync(dir, { recursive: true, force: true })
 }
+

@@ -33,7 +33,7 @@ test(
     }).listen(0, '127.0.0.1')
     await once(target, 'listening')
     const child = spawn(process.execPath, ['server.js'], {
-      env: { ...process.env, PORT: '14317', DIFFSHOT_DATA: dir },
+      env: { ...process.env, DIFFSHOT_SLACK_WEBHOOK:'',DIFFSHOT_DISCORD_WEBHOOK:'', PORT: '14317', DIFFSHOT_DATA: dir },
     })
     t.after(async () => {
       target.close()
@@ -167,4 +167,5 @@ test(
     assert.deepEqual(errors, [])
   },
 )
+
 

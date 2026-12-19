@@ -4,7 +4,8 @@ export async function route(req,host){
  const path=url.pathname.slice(7)
  const match=path.match(/^\/shots\/([a-f0-9-]+)(?:\/(image|baseline|schedule|check))?$/)
  if(match){
-  url.pathname='/'+(match[2]||(req.method==='POST'?'delete':'image'))
+  if(!match[2]&&req.method==='DELETE')url.pathname='/delete'
+  else if(match[2])url.pathname='/'+match[2]
   url.searchParams.set('id',match[1])
  }else if(path==='/shots'&&req.method==='POST')url.pathname='/capture'
  else if(['/monitor','/shots','/diff','/text','/read'].includes(path))url.pathname=path
@@ -25,3 +26,4 @@ export async function route(req,host){
  }
  return url
 }
+
