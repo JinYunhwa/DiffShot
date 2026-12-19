@@ -118,6 +118,7 @@ function historyControls() {
 function choose(item) {
   group = item ? shots.filter((x) => key(x) === key(item)) : []
   ;[b, a] = group
+  setupWatch()
   $('notice').textContent = ''
   $('sites').replaceChildren()
   const seen = new Set()
@@ -176,4 +177,54 @@ $('remove').onclick = () => {
     mutate('/delete?id=' + b.id)
 }
 $('demo').onclick = () => choose()
-refresh().catch(error)
+let state={jobs:[],alerts:[]}
+const jobFor=item=>item&&state.jobs.find(j=>key(j)===key(item))
+const stamp=time=>new Date(time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+const pct=n=>n>0&&n<0.01?'<0.01%':n.toFixed(2)+'%'
+function setupWatch(){
+ $('watch').hidden=!b
+ $('schedule').hidden=true
+ $('toggleSettings').setAttribute('aria-expanded','false')
+ const job=jobFor(b)
+ $('minutes').value=job?.minutes??15
+ $('threshold').value=job?.threshold??1
+ paintWatch()
+}
+function paintWatch(){
+ if(!b)return
+ const job=jobFor(b)
+ const on=!!job?.enabled
+ const checking=state.active&&key(state.active)===key(b)
+ $('enable').textContent=on?'설정 저장':job?'재개':'시작'
+ $('pause').hidden=$('check').hidden=!on
+ $('check').disabled=!!state.active
+ let status=on?job.minutes+'분마다 · '+job.threshold+'% 이상 · '+(checking?'확인 중…':'다음 '+stamp(job.next)):job?'일시정지':'꺼짐'
+ if(job?.last) status+=' · 최근 '+stamp(job.last)+' '+(job.error?'실패 '+job.error:pct(job.rate))
+ $('watchStatus').textContent=status
+}
+$('toggleSettings').onclick=()=>{
+ $('schedule').hidden=!$('schedule').hidden
+ $('toggleSettings').setAttribute('aria-expanded',!$('schedule').hidden)
+}
+async function control(path){
+ const item=b
+ const job=jobFor(item)
+ const pause=path==='pause'
+ const params=new URLSearchParams({id:item.id,enabled:!pause,minutes:pause?job.minutes:$('minutes').value,threshold:pause?job.threshold:$('threshold').value})
+ $('check').disabled=true
+ try{
+  await request((path==='check'?'/check?':'/schedule?')+params,true)
+  await poll()
+  if(b&&key(item)===key(b)&&path!=='check')setupWatch()
+ }catch(e){error(e)}finally{paintWatch()}
+}
+$('schedule').onsubmit=e=>{e.preventDefault();control('save')}
+$('pause').onclick=()=>control('pause')
+$('check').onclick=()=>control('check')
+async function poll(){
+ state=await (await request('/monitor')).json()
+ paintWatch()
+}
+poll().then(()=>refresh()).catch(error)
+setInterval(()=>poll().catch(error),4000)
+

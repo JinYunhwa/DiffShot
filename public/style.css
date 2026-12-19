@@ -301,3 +301,12 @@ img {
   max-width: 100%;
   font-size: 12px;
 }
+#watch{background:#f6f6fc;border-radius:12px;margin:14px 0 0;padding:6px 12px}
+#watch .row{justify-content:flex-start;gap:6px}
+#watchStatus{font-size:12px;color:#536078;flex:1;min-width:130px;overflow-wrap:anywhere}
+#toggleSettings,#check{color:#5542ca;padding:8px 4px}
+#schedule{flex-wrap:wrap;box-shadow:none;margin:4px 0 8px;padding:14px;align-items:end}
+#schedule label,#schedule div{font-size:12px;color:#5b6276}
+#schedule input{display:block;padding:8px;width:110px;font-size:15px;border-radius:6px;background:#f3f4fa;margin-top:5px}
+#schedule div{width:100%}
+#schedule button{padding:10px 16px}
