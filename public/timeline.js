@@ -44,7 +44,23 @@ $('delay').onchange = () => {
     timer = setTimeout(advance, Number($('delay').value))
   }
 }
-dialog.addEventListener('close', stop)
+const visible = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const img = entry.target
+      if (entry.isIntersecting && dialog.open && img.isConnected)
+        img.src = img.dataset.src
+      else img.removeAttribute('src')
+    }
+  },
+  { root: $('film'), rootMargin: '0px 180px' },
+)
+dialog.addEventListener('close', () => {
+  stop()
+  visible.disconnect()
+  $('film').replaceChildren()
+  $('timeImage').removeAttribute('src')
+})
 function display(i, playing = false) {
   if (!playing) stop()
   index = i
@@ -94,14 +110,18 @@ export function openTimeline(group, callbacks) {
   $('seek').max = frames.length - 1
   $('dateLabel').hidden = demo
   $('timeDate').value = ''
+  if (!demo) {
+    $('timeDate').min = date(frames[0].time)
+    $('timeDate').max = date(frames.at(-1).time)
+  }
   $('timeFrom').replaceChildren()
   $('timeTo').replaceChildren()
   frames.forEach((s, i) => {
     const btn = document.createElement('button')
     const img = document.createElement('img')
     img.alt = ''
-    img.loading = 'lazy'
-    img.src = source(s)
+    img.dataset.src = source(s)
+    visible.observe(img)
     const time = document.createElement('time')
     time.textContent = demo ? '샘플' : stamp(s.time)
     btn.append(
