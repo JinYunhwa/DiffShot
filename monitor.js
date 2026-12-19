@@ -21,7 +21,8 @@ export function monitor(db, plans, take = snapshot, send = async () => []) {
       const { count, total } =
         base === previous ? latest : compare(db.read(base.id), png, false)
       const after = latest.count
-        ? db.add(job.url, job.mode, png, job.options, result.text).id
+        ? db.add(job.url, job.mode, png, job.options, result.text, result.dom)
+            .id
         : null
       plans.complete(job, {
         rate: (100 * count) / total,

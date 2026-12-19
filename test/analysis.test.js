@@ -1,7 +1,30 @@
+import { library } from '../store.js'
+import { mkdtempSync, rmSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { analyze } from '../analysis.js'
-export const dom = (text, attrs = {}) => ({
+test('legacy images stay readable and deletion cleans associated DOM data', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'diffshot-old-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const db = library(dir)
+  const old = db.add('https://example.org', 'desktop', Buffer.from('old'))
+  const now = db.add(
+    old.url,
+    old.mode,
+    Buffer.from('new'),
+    {},
+    'text',
+    dom('500원'),
+  )
+  assert.equal(db.dom(old.id), null)
+  assert.deepEqual(library(dir).dom(now.id), dom('500원'))
+  db.remove(now.id)
+  assert.ok(!readdirSync(dir).some((name) => name.startsWith(now.id)))
+  assert.equal(db.read(old.id).toString(), 'old')
+})
+const dom = (text, attrs = {}) => ({
   nodes: [{ path: '#price', tag: 'span', text, attrs, rect: [0, 0, 50, 20] }],
   limited: false,
 })

@@ -196,8 +196,13 @@ const server = createServer(async (req, res) => {
             fullPage: q.get('fullPage') === 'true',
             ignore: q.getAll('ignore'),
           })
-          const { png, text } = await snapshot(url, mode, undefined, options)
-          return send(db.add(url, mode, png, options, text))
+          const { png, text, dom } = await snapshot(
+            url,
+            mode,
+            undefined,
+            options,
+          )
+          return send(db.add(url, mode, png, options, text, dom))
         } finally {
           busy = false
         }
