@@ -59,6 +59,21 @@ test('opt-in price detection seeds a legacy screenshot once and ignores unrelate
   assert.equal(plans.state().alerts[0].rate, 0)
   assert.equal(db.list().length, 3)
 })
+test('migrating an unchanged legacy frame preserves the pinned comparison without a new alert', async (t) => {
+  const { db, shot, plans, tick } = fixture(t)
+  db.pin(shot.id)
+  db.add(shot.url, shot.mode, image(50))
+  plans.configure(shot, 1, 5, true, 'dom')
+  const worker = monitor(db, plans, async () => ({
+    png: image(50),
+    dom: { nodes: [] },
+  }))
+  tick()
+  await worker.check()
+  assert.equal(plans.state().alerts.length, 0)
+  assert.equal(plans.get(shot).rate, 50)
+  assert.ok(db.dom(db.list()[0].id))
+})
 function image(n) {
   const png = new PNG({ width: 10, height: 10 })
   png.data.fill(255)

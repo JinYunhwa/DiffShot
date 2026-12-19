@@ -42,4 +42,7 @@ writeFileSync(
 const { png, count, total, regions } = compare(a, b)
 for (const [name, data] of Object.entries({ before: a, after: b, diff: png }))
   writeFileSync('demo/' + name + '.png', data)
-writeFileSync('demo/stats.json', JSON.stringify({ count, total, regions }))
+writeFileSync(
+  'demo/stats.json',
+  JSON.stringify({ count, total, regions }) + '\n',
+)

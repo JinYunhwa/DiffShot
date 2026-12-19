@@ -39,6 +39,7 @@ export function monitor(db, plans, take = snapshot, send = async () => []) {
       plans.complete(job, {
         rate: (100 * count) / total,
         reason,
+        seedOnly: !!initialize && !latest.count,
         previousRate: (100 * latest.count) / latest.total,
         before: reason ? previous.id : base.id,
         after,

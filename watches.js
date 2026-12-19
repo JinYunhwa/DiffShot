@@ -50,11 +50,18 @@ export function watches(dir, clock = Date.now) {
       update(job)
       return job
     },
-    complete(job, { rate, error, before, after, reason, previousRate }) {
+    complete(
+      job,
+      { rate, error, before, after, reason, previousRate, seedOnly },
+    ) {
       if (get(job) !== job) return
       const last = clock()
       let alerts = state.alerts
-      if (after && (reason || (rate > 0 && rate >= job.threshold))) {
+      if (
+        after &&
+        !seedOnly &&
+        (reason || (rate > 0 && rate >= job.threshold))
+      ) {
         const alert = {
           before,
           after,
