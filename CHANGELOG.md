@@ -1,6 +1,8 @@
 # 변경 기록
 
-## main · 미출시
+## [0.3.0](https://github.com/JinYunhwa/DiffShot/releases/tag/v0.3.0)
+
+- 요소의 문구, 속성, 위치와 크기 분석, 가격 변동 표시와 추가 알림 조건
 
 - 시간순 타임라인, 날짜 이동, 구간 재생, GIF 저장과 기록 정리
 

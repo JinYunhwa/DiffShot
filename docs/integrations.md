@@ -30,7 +30,10 @@ Invoke-RestMethod -Uri "$base/shots/$($shot.id)/image" -OutFile 'capture.png'
 | POST /prune?token={확인토큰}                | 마지막 미리보기와 대상이 같을 때만 삭제. 토큰은 5분간 한 번 사용 가능                                                    |
 | GET /monitor                                | 일정, 활성 작업, 알림                                                                                                    |
 | GET /diff?a={이전ID}&b={현재ID}             | 차이 PNG와 X-Changed, X-Total, X-Regions 헤더                                                                            |
+| GET /analysis?a={이전ID}&b={현재ID}         | analysis 객체에 counts, items, limited를 반환합니다. 요소 정보가 없는 기록이면 null입니다.                               |
 | GET /text?a={이전ID}&b={현재ID}             | 추가·삭제 텍스트                                                                                                         |
+
+일정 설정에서 선택 사항인 `watch`는 pixels(기본), price, text, dom 중 하나입니다. 추가 조건은 픽셀 임계값과 별개이며, 직전 저장 기록에 비해 달라졌을 때 알립니다. 추가 알림의 reason은 price, text 또는 dom입니다.
 
 X-Regions는 JSON 문자열입니다. width와 height는 비교 화면 크기, count는 전체 영역 수, boxes는 변경 픽셀이 많은 상위 40곳입니다. 각 항목에는 왼쪽 위를 원점으로 한 x, y와 width, height, pixels(실제 변경 픽셀 수)가 들어 있습니다.
 
@@ -38,7 +41,7 @@ X-Regions는 JSON 문자열입니다. width와 height는 비교 화면 크기, c
 
 ## Slack과 Discord
 
-서버를 시작하기 전에 사용할 서비스의 HTTPS 웹훅 주소를 환경변수 `DIFFSHOT_SLACK_WEBHOOK` 또는 `DIFFSHOT_DISCORD_WEBHOOK`에 설정하세요. 설정하지 않으면 외부 전송은 없습니다. 지정하면 모든 감시 대상에서 기준에 도달한 새 알림의 호스트명, 화면 모드, 변경률이 해당 채널로 전송됩니다. 경로, 쿼리, 캡처는 포함하지 않습니다. 전송 실패는 서버 로그에 남고 자동 재전송하지 않습니다.
+서버를 시작하기 전에 사용할 서비스의 HTTPS 웹훅 주소를 환경변수 `DIFFSHOT_SLACK_WEBHOOK` 또는 `DIFFSHOT_DISCORD_WEBHOOK`에 설정하세요. 설정하지 않으면 외부 전송은 없습니다. 지정하면 모든 감시 대상에서 기준에 도달한 새 알림의 호스트명, 화면 모드, 변경률과 추가 조건 종류가 해당 채널로 전송됩니다. 경로, 쿼리, 캡처는 포함하지 않습니다. 전송 실패는 서버 로그에 남고 자동 재전송하지 않습니다.
 
 ## MCP로 이미지 검토
 
