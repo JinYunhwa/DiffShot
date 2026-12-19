@@ -1,4 +1,5 @@
 import {
+  statSync,
   mkdirSync,
   readFileSync,
   writeFileSync,
@@ -9,6 +10,7 @@ import {
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
+import { expired, frames } from './history.js'
 import { key } from './public/profile.js'
 export function library(dir) {
   mkdirSync(dir, { recursive: true })
@@ -29,6 +31,42 @@ export function library(dir) {
   }
   return {
     list: () => items,
+    files(from, to) {
+      return frames(items, from, to).map((s) => path(s.id))
+    },
+    preview(id, keep) {
+      const targets = expired(items, id, keep)
+      let bytes = 0
+      for (const item of targets) {
+        const text = join(dir, item.id + '.txt')
+        bytes +=
+          statSync(path(item.id)).size +
+          (existsSync(text) ? statSync(text).size : 0)
+      }
+      return {
+        ids: targets.map((s) => s.id),
+        bytes,
+        first: targets[0]?.time,
+        last: targets.at(-1)?.time,
+      }
+    },
+    prune(id, keep, confirmed) {
+      const targets = expired(items, id, keep)
+      if (
+        !confirmed ||
+        confirmed.length !== targets.length ||
+        targets.some((s, i) => s.id !== confirmed[i])
+      )
+        throw Error('기록이 변경됐습니다. 정리 대상을 다시 확인하세요.')
+      const removed = new Set(confirmed)
+      commit(items.filter((s) => !removed.has(s.id)))
+      for (const shot of targets) {
+        unlinkSync(path(shot.id))
+        const file = join(dir, shot.id + '.txt')
+        if (existsSync(file)) unlinkSync(file)
+      }
+      return removed
+    },
     pin(id) {
       const ref = find(id)
       commit(

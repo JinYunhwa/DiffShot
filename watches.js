@@ -76,6 +76,14 @@ export function watches(dir, clock = Date.now) {
         ),
       })
     },
+    removeAlerts(ids) {
+      save({
+        ...state,
+        alerts: state.alerts.filter(
+          (a) => !ids.has(a.before) && !ids.has(a.after),
+        ),
+      })
+    },
     forget(shot, remaining) {
       const jobs = remaining.some((s) => key(s) === key(shot))
         ? state.jobs
