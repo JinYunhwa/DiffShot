@@ -86,6 +86,9 @@ export function openTimeline(group, callbacks) {
   api = callbacks
   demo = !group.length
   frames = demo ? sample : group.slice().reverse()
+  $('cleanup').hidden = demo || frames.length < 2
+  $('cleanup').open = false
+  resetPlan()
   $('film').replaceChildren()
   $('timeMessage').textContent = ''
   $('seek').max = frames.length - 1
@@ -151,6 +154,70 @@ $('saveGif').onclick = async () => {
     const msg = $('timeMessage').textContent
     range()
     $('timeMessage').textContent = msg
+  }
+}
+let plan
+function resetPlan() {
+  plan = null
+  $('estimateText').textContent = ''
+  $('prune').hidden = true
+}
+$('keep').oninput = resetPlan
+$('estimate').onclick = async () => {
+  stop()
+  resetPlan()
+  const keep = Number($('keep').value)
+  const list = frames
+  if (!Number.isInteger(keep) || keep < 1) {
+    $('estimateText').textContent =
+      '유지할 기록 수를 1 이상의 정수로 입력하세요.'
+    return
+  }
+  try {
+    const response = await api.request(
+      '/retention?' + new URLSearchParams({ id: frames.at(-1).id, keep }),
+      true,
+    )
+    const result = await response.json()
+    if (list !== frames || keep !== Number($('keep').value)) return
+    plan = result
+    const range = [result.first, result.last]
+      .map((t) => new Date(t).toLocaleString('ko-KR'))
+      .join(' ~ ')
+    $('estimateText').textContent = result.count
+      ? range +
+        ' · ' +
+        result.count +
+        '장 · 약 ' +
+        (result.bytes / 1024).toLocaleString('ko-KR', {
+          maximumFractionDigits: 1,
+        }) +
+        ' KB'
+      : '삭제할 기록이 없습니다.'
+    $('prune').hidden = !result.count
+  } catch (e) {
+    $('estimateText').textContent = e.message
+  }
+}
+$('prune').onclick = async () => {
+  if (
+    !plan ||
+    !confirm(
+      plan.count +
+        '장의 이미지, 텍스트와 연결된 알림을 삭제할까요? 복구할 수 없습니다.',
+    )
+  )
+    return
+  const latest = frames.at(-1).id
+  const token = plan.token
+  resetPlan()
+  try {
+    await api.request('/prune?token=' + token, true)
+    dialog.close()
+    await api.poll()
+    await api.refresh(latest)
+  } catch (e) {
+    $(dialog.open ? 'estimateText' : 'notice').textContent = e.message
   }
 }
 $('timeClose').onclick = () => dialog.close()
