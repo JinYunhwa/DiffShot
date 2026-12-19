@@ -1,3 +1,4 @@
+import { observe } from './observe.js'
 import { chromium, devices } from 'playwright'
 
 export const sizes = { desktop: [1280, 800], mobile: [390, 844] }
@@ -95,11 +96,15 @@ export async function snapshot(url, mode, fixture, options = {}) {
       throw Error(
         '대상이 보이지 않거나 너무 큽니다. CSS 선택자로 범위를 좁혀 주세요.',
       )
+    const dom = await (target || page.locator('body')).evaluate(observe, {
+      fullPage,
+      selector,
+    })
     const opts = { animations: 'disabled', caret: 'hide' }
     const png = target
       ? await target.screenshot(opts)
       : await page.screenshot({ ...opts, fullPage })
-    return { png, text: text.slice(0, 50000) }
+    return { png, text: text.slice(0, 50000), dom }
   } finally {
     await browser.close()
   }

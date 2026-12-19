@@ -2,6 +2,21 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { snapshot } from '../capture.js'
+test('DOM extraction respects selection, exclusions and input privacy', async () => {
+  const { dom } = await snapshot(
+    null,
+    'desktop',
+    '<div>outside</div><main><span id="price">12,300원</span><input value="secret"><b>ignored</b><i hidden>hidden</i></main>',
+    { selector: 'main', ignore: ['b'] },
+  )
+  assert.deepEqual(
+    dom.nodes.map((x) => x.tag),
+    ['main', 'span'],
+  )
+  assert.equal(dom.nodes[1].path, '#price')
+  assert.equal(dom.nodes[1].text, '12,300원')
+  assert.doesNotMatch(JSON.stringify(dom), /secret|ignored|outside|hidden/)
+})
 const html =
   '<style>body{margin:0;height:1800px}main{width:100px;height:60px}</style><main>Hello <span>time</span></main>'
 const take = (opts, content = html) => snapshot(null, 'desktop', content, opts)
