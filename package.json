@@ -4,8 +4,9 @@
   "description": "Local visual change tracking for web pages",
   "main": "server.js",
   "scripts": {
-    "test": "node --test",
-    "start": "node server.js"
+    "test": "node --test test/*.test.js",
+    "start": "node server.js",
+    "test:timer": "node verify-timer.js"
   },
   "keywords": [],
   "author": "",
