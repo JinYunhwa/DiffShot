@@ -44,7 +44,24 @@ $('slider').oninput = () =>
 $('tabs').onclick = (e) => {
   if (e.target.dataset.view) show(e.target.dataset.view)
 }
+$('words').ontoggle=async()=>{
+ if(!$('words').open||!a)return
+ const token=revision
+ $('lines').textContent='확인 중…'
+ try{
+  const {changes}=await (await request('/text?a='+a.id+'&b='+b.id)).json()
+  if(token!==revision)return
+  $('lines').textContent=changes===null?'텍스트가 없는 이전 버전 기록입니다.':changes.length?'':'텍스트 변경 없음'
+  for(const part of changes||[]){
+   const line=document.createElement(part.type==='ins'?'ins':'del')
+   line.textContent=(part.type==='ins'?'+ ':'− ')+part.text
+   $('lines').append(line)
+  }
+ }catch(e){error(e)}
+}
 async function render() {
+  $('words').open=false
+  $('words').hidden=!a
   const token = ++revision
   $('pin').hidden=!b
   $('pin').textContent=b?.baseline?'★ 기준 해제':'☆ 현재 화면을 기준으로 고정'
@@ -399,4 +416,5 @@ poll()
     )
   })
 setInterval(() => poll().catch(error), 4000)
+
 

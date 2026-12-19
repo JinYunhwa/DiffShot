@@ -1,3 +1,4 @@
+import {changes} from './text.js'
 import { watches } from './watches.js'
 import { monitor } from './monitor.js'
 import { execFile } from 'node:child_process'
@@ -65,7 +66,7 @@ const server = createServer(async (req, res) => {
           latest: db.list()[0]?.id,
         })
       if (p === '/shots') return send(db.list())
-      if(p==='/text')return send({text:db.text(q.get('id'))})
+      if(p==='/text')return send({changes:changes(db.text(q.get('a')),db.text(q.get('b')))})
       if (p === '/image') return send(db.read(q.get('id')), 'image/png')
       if (p === '/diff') {
         const { png, count, total } = compare(
@@ -147,5 +148,6 @@ server.on('listening', () => {
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+
 
 

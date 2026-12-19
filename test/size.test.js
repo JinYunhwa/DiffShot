@@ -1,3 +1,9 @@
+import {changes} from '../text.js'
+test('detect changed lines and handle old screenshots',()=>{
+ assert.deepEqual(changes('same\n1','same\n2').map(x=>x.type),['del','ins'])
+ assert.deepEqual(changes('ok','ok'),[])
+ assert.equal(changes(null,'ok'),null)
+})
 import {key} from '../public/profile.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -17,4 +23,5 @@ test('legacy viewport history stays independent of new scopes',()=>{
  assert.equal(key(old),key({...old,options:{ignore:[]}}))
  assert.notEqual(key(old),key({...old,options:{fullPage:true}}))
 })
+
 
