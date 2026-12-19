@@ -1,9 +1,10 @@
-import { capture } from '../capture.js'
+import { analyze } from '../analysis.js'
+import { snapshot } from '../capture.js'
 import { writeFileSync } from 'node:fs'
 import { compare } from '../compare.js'
 
 async function render(newer) {
-  return capture(
+  return snapshot(
     null,
     'desktop',
     `<!doctype html>
@@ -30,8 +31,14 @@ async function render(newer) {
   <footer>01　 ━━━━━━━　　 02　　 03 <strong>Out in the wild.</strong> ←　　 →</footer>`,
   )
 }
-const a = await render(false),
-  b = await render(true)
+const before = await render(false),
+  after = await render(true)
+const a = before.png,
+  b = after.png
+writeFileSync(
+  'demo/analysis.json',
+  JSON.stringify({ analysis: analyze(before.dom, after.dom) }),
+)
 const { png, count, total, regions } = compare(a, b)
 for (const [name, data] of Object.entries({ before: a, after: b, diff: png }))
   writeFileSync('demo/' + name + '.png', data)

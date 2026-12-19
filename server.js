@@ -22,6 +22,8 @@ const plans = watches(dir)
 import { deliver } from './notify.js'
 const worker = monitor(db, plans, snapshot, deliver)
 const assets = {
+  '/review.js': 'text/javascript',
+  '/demo/analysis.json': 'application/json',
   '/timeline.js': 'text/javascript',
   '/regions.js': 'text/javascript',
   '/profile.js': 'text/javascript',

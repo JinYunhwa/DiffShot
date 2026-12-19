@@ -223,6 +223,48 @@ textarea {
   width: calc(100% * var(--new-width, 1));
   clip-path: inset(0 0 0 calc(var(--pos, 50%) / var(--new-width, 1)));
 }
+#review {
+  margin: 12px 0;
+}
+#reviewTypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+#reviewTypes button {
+  background: #f4f4fa;
+  padding: 6px 10px;
+}
+#reviewTypes button[aria-pressed='true'] {
+  color: white;
+  background: #5a45dc;
+}
+#reviewRows {
+  max-height: 320px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#reviewRows div {
+  padding: 10px 4px;
+  border-top: 1px solid #e4e6ef;
+}
+#reviewRows code {
+  display: block;
+  color: #656884;
+  margin-bottom: 4px;
+}
+#reviewRows b {
+  display: inline-block;
+  margin-left: 10px;
+}
+#reviewRows .down {
+  color: #107354;
+}
+#reviewRows .up {
+  color: #ab324c;
+}
 #words {
   margin: 12px 0;
 }

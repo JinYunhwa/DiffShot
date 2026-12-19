@@ -1,3 +1,4 @@
+import { resetReview } from './review.js'
 import { openTimeline } from './timeline.js'
 import { setRegions, displayRegions } from './regions.js'
 const $ = (id) => document.getElementById(id)
@@ -91,6 +92,7 @@ $('words').ontoggle = async () => {
   }
 }
 async function render() {
+  resetReview(a, b)
   $('words').open = false
   $('words').hidden = !a
   setRegions(null)
