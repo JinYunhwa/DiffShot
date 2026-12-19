@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiffShot · 화면 비교</title><link rel="stylesheet" href="/style.css">
+<header><div class="wrap"><strong><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6048ea"/><path fill="white" d="M6 8H14V24H6ZM18 8A8 8 0 0 1 18 24Z"/></svg> DiffShot</strong>
+<small>●　로컬 저장</small><a href="https://github.com/JinYunhwa/DiffShot" target="_blank" rel="noopener">GitHub ↗</a></div></header>
+<main class="wrap">
+<form><input id="url" aria-label="웹 주소" placeholder="비교할 웹 주소를 입력하세요" required maxlength="3000">
+<select id="mode" aria-label="화면 크기"><option value="desktop">데스크톱</option><option value="mobile">모바일</option></select>
+<button class="primary" id="capture">＋ 새 캡처</button></form>
+<div role="status" id="notice"></div>
+<div class="layout">
+<aside><h3>사이트 <span id="number"></span></h3><div id="sites"></div><button id="demo">◈　샘플 비교</button></aside>
+<article>
+<div class="row"><h2 id="name"></h2><button id="repeat">↻ 다시 캡처</button></div>
+<div id="detail"></div>
+<div class="row" id="history"></div>
+<div class="row tools"><div id="tabs"><button data-view="split">슬라이더</button><button data-view="diff">변경 강조</button><button data-view="before">이전</button><button data-view="after">현재</button></div>
+<a id="save" download>↓ PNG 저장</a></div>
+<div id="stage"><img id="after" alt="현재 화면"><img id="before" alt="이전 화면"><div id="line"><b>‹　›</b></div><input id="slider" type="range" aria-label="이전 화면 표시 비율" value="50"></div>
+<div class="row summary"><div id="stats"></div><button id="remove">현재 기록 삭제</button></div>
+</article></div></main>
+<script type="module" src="/app.js"></script></html>
