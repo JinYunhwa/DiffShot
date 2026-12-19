@@ -1,0 +1,7 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "threshold": 0.5,
+  "ignore": [".clock", ".ad"],
+  "viewports": [{"width":1280,"height":800},{"width":390,"height":844,"mobile":true}],
+  "pages": [{"name":"Home","path":"/","fullPage":true},{"name":"Header","path":"/","selector":"header"}]
+}
