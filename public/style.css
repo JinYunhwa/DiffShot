@@ -530,6 +530,18 @@ dialog {
   height: 100%;
   object-fit: contain;
 }
+#timeline .primary {
+  padding: 9px 12px;
+}
+#timeline button:disabled {
+  cursor: default;
+}
+#timeMeta {
+  overflow-wrap: anywhere;
+}
+#playback button {
+  padding: 8px;
+}
 #seek {
   min-width: 64px;
   flex: 1;

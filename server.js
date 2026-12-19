@@ -106,7 +106,10 @@ const server = createServer(async (req, res) => {
       if (p === '/gif') {
         if (encoding)
           return send({ error: '이미 GIF를 만들고 있습니다.' }, undefined, 409)
-        const files = db.files(q.get('from'), q.get('to'))
+        const files =
+          q.get('from') === 'before' && q.get('to') === 'after'
+            ? ['demo/before.png', 'demo/after.png']
+            : db.files(q.get('from'), q.get('to'))
         encoding = true
         try {
           const data = await makeGif(files, Number(q.get('delay') || 1000))

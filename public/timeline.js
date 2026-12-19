@@ -21,7 +21,32 @@ const label = (s, i) =>
 const source = (s) => (demo ? '/demo/' + s.id + '.png' : '/image?id=' + s.id)
 const start = () => Number($('timeFrom').value)
 const end = () => Number($('timeTo').value)
-function display(i) {
+let timer = null,
+  encoding = false
+function stop() {
+  clearTimeout(timer)
+  timer = null
+  $('play').textContent = '재생'
+}
+function advance() {
+  display(index < start() || index >= end() ? start() : index + 1, true)
+  timer = setTimeout(advance, Number($('delay').value))
+}
+$('play').onclick = () => {
+  if (timer !== null) return stop()
+  $('play').textContent = '일시정지'
+  if (index < start() || index >= end()) display(start(), true)
+  timer = setTimeout(advance, Number($('delay').value))
+}
+$('delay').onchange = () => {
+  if (timer !== null) {
+    clearTimeout(timer)
+    timer = setTimeout(advance, Number($('delay').value))
+  }
+}
+dialog.addEventListener('close', stop)
+function display(i, playing = false) {
+  if (!playing) stop()
   index = i
   const s = frames[i]
   $('timeImage').src = source(s)
@@ -46,7 +71,16 @@ function range() {
     opt.disabled = Number(opt.value) >= end()
   for (const opt of $('timeTo').options)
     opt.disabled = Number(opt.value) <= start()
-  $('rangeCompare').disabled = frames.length < 2
+  $('rangeCompare').disabled = $('play').disabled = frames.length < 2
+  const n = end() - start() + 1
+  $('saveGif').disabled = encoding || n < 2 || n > 60
+  $('saveGif').textContent = encoding ? '변환 중…' : 'GIF 저장 · ' + n + '장'
+  $('timeMessage').textContent =
+    n > 60
+      ? 'GIF는 한 번에 60장까지 저장할 수 있습니다.'
+      : n < 2
+        ? '기록이 두 장 이상이면 비교와 재생이 가능합니다.'
+        : ''
 }
 export function openTimeline(group, callbacks) {
   api = callbacks
@@ -90,6 +124,34 @@ $('timeFrom').onchange = () => {
 $('timeTo').onchange = () => {
   range()
   display(end())
+}
+$('saveGif').onclick = async () => {
+  const list = frames
+  const params = new URLSearchParams({
+    from: list[start()].id,
+    to: list[end()].id,
+    delay: $('delay').value,
+  })
+  encoding = true
+  range()
+  try {
+    const response = await api.request('/gif?' + params, true)
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'diffshot-history.gif'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+    if (frames === list)
+      $('timeMessage').textContent = 'GIF 다운로드를 시작했습니다.'
+  } catch (e) {
+    if (frames === list) $('timeMessage').textContent = e.message
+  } finally {
+    encoding = false
+    const msg = $('timeMessage').textContent
+    range()
+    $('timeMessage').textContent = msg
+  }
 }
 $('timeClose').onclick = () => dialog.close()
 $('timePrev').onclick = () => display(index - 1)

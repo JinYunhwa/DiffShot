@@ -179,6 +179,13 @@
     </div>
     <div id="screen"><img id="timeImage" alt="선택한 캡처" /></div>
     <div class="row" id="playback">
+      <button id="play" class="primary">재생</button>
+      <select id="delay" aria-label="프레임 간격">
+        <option value="250">0.25초</option>
+        <option value="500">0.5초</option>
+        <option value="1000" selected>1초</option>
+        <option value="2000">2초</option>
+      </select>
       <button id="timePrev" aria-label="이전 캡처">◀</button>
       <input type="range" id="seek" aria-label="기록 탐색" min="0" />
       <button id="timeNext" aria-label="다음 캡처">▶</button>
@@ -195,6 +202,7 @@
         <select id="timeTo"></select
       ></label>
       <button id="rangeCompare">두 시점 비교</button>
+      <button id="saveGif" class="primary">GIF 저장</button>
     </div>
     <div role="status" id="timeMessage"></div>
   </dialog>
