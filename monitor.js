@@ -1,0 +1,24 @@
+import {key} from './watches.js'
+import {compare} from './compare.js'
+import {capture} from './capture.js'
+
+export function monitor(db,plans,take=capture){
+ let active=null
+ async function check(job=plans.due()){
+  if(active||!job?.enabled||plans.get(job)!==job)return
+  active=job
+  try{
+   const previous=db.list().find(s=>key(s)===key(job))
+   if(!previous)throw Error('기준 캡처를 찾을 수 없습니다.')
+   const png=await take(job.url,job.mode)
+   // A user may pause or reconfigure a check while Chrome loads.
+   if(plans.get(job)!==job)return
+   const {count,total}=compare(db.read(previous.id),png,false)
+   const after=count?db.add(job.url,job.mode,png).id:null
+   plans.complete(job,{rate:100*count/total,before:previous.id,after})
+  }catch(e){
+   plans.complete(job,{error:e.message.split('\n')[0].slice(0,180)})
+  }finally{active=null}
+ }
+ return {check,active:()=>active}
+}
