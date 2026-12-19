@@ -310,3 +310,12 @@ img {
 #schedule input{display:block;padding:8px;width:110px;font-size:15px;border-radius:6px;background:#f3f4fa;margin-top:5px}
 #schedule div{width:100%}
 #schedule button{padding:10px 16px}
+#bell,#newShot{color:#5641d5;background:#f0edff}
+#bell.unread{background:#5943db;color:white}
+#newShot{margin-bottom:12px}
+dialog{border:0;border-radius:16px;padding:22px;width:min(460px,94vw);max-height:78vh;color:inherit}
+dialog::backdrop{background:#13153655}
+#events button{display:block;text-align:left;width:100%;margin-top:6px;padding:14px;overflow-wrap:anywhere}
+#events small{display:block;font-weight:400;color:#626882;margin-top:4px}
+#events{padding-top:8px;color:#575d73}
+#allRead,#closeInbox{color:#5b41dc}

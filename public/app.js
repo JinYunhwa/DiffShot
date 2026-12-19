@@ -115,9 +115,10 @@ function historyControls() {
     holder.append(select)
   }
 }
-function choose(item) {
+function choose(item,previous) {
   group = item ? shots.filter((x) => key(x) === key(item)) : []
   ;[b, a] = group
+  if(previous){b=item;a=previous}
   setupWatch()
   $('notice').textContent = ''
   $('sites').replaceChildren()
@@ -132,7 +133,7 @@ function choose(item) {
     meta.textContent = label(shot.mode)
     button.append(meta)
     button.onclick = () => choose(shot)
-    button.classList.toggle('active', shot === b)
+    button.classList.toggle('active', b && key(shot)===key(b))
     $('sites').append(button)
   }
   $('number').textContent = seen.size
@@ -148,6 +149,7 @@ function choose(item) {
 }
 async function refresh(id) {
   shots = await (await request('/shots')).json()
+  $('newShot').hidden=true
   choose(id ? shots.find((x) => x.id === id) : shots[0])
 }
 async function mutate(path) {
@@ -221,10 +223,51 @@ async function control(path){
 $('schedule').onsubmit=e=>{e.preventDefault();control('save')}
 $('pause').onclick=()=>control('pause')
 $('check').onclick=()=>control('check')
+let alertSignature=''
+function inbox(){
+ const unread=state.alerts.filter(x=>!x.read).length
+ $('bell').textContent='알림 '+unread
+ $('bell').classList.toggle('unread',!!unread)
+ document.title=(unread?'('+unread+') ':'')+'DiffShot · 화면 비교'
+ $('allRead').disabled=!unread
+ const sig=JSON.stringify(state.alerts)
+ if(sig===alertSignature)return
+ alertSignature=sig
+ $('events').replaceChildren()
+ if(!state.alerts.length)$('events').textContent='아직 변경 알림이 없습니다.'
+ for(const item of state.alerts){
+  const button=document.createElement('button')
+  button.classList.toggle('active',!item.read)
+  button.textContent=(item.read?'':'● ')+new URL(item.url).host+' · '+pct(item.rate)+' 변경'
+  button.title=item.url
+  const meta=document.createElement('small')
+  meta.textContent=label(item.mode)+' · '+stamp(item.time)
+  button.append(meta)
+  button.onclick=()=>openAlert(item).catch(error)
+  $('events').append(button)
+ }
+}
+async function openAlert(item){
+ $('inbox').close()
+ shots=await (await request('/shots')).json()
+ const after=shots.find(x=>x.id===item.after)
+ const before=shots.find(x=>x.id===item.before)
+ if(!after||!before)throw Error('이미 삭제된 캡처입니다.')
+ choose(after,before)
+ await request('/read?id='+item.after,true)
+ await poll()
+}
+$('bell').onclick=()=>$('inbox').showModal()
+$('closeInbox').onclick=()=>$('inbox').close()
+$('allRead').onclick=()=>request('/read?id=all',true).then(poll).catch(error)
+$('newShot').onclick=()=>refresh().catch(error)
 async function poll(){
  state=await (await request('/monitor')).json()
+ inbox()
+ $('newShot').hidden=!state.latest||state.latest===shots[0]?.id
  paintWatch()
 }
 poll().then(()=>refresh()).catch(error)
 setInterval(()=>poll().catch(error),4000)
+
 

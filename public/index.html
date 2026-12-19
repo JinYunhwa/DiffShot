@@ -15,7 +15,7 @@
         </svg>
         DiffShot</strong
       >
-      <small>●　로컬 저장</small
+      <button id="bell" aria-live="polite">알림 0</button
       ><a
         href="https://github.com/JinYunhwa/DiffShot"
         target="_blank"
@@ -39,6 +39,12 @@
       </select>
       <button class="primary" id="capture">＋ 새 캡처</button>
     </form>
+    <dialog id="inbox" aria-labelledby="inboxTitle">
+      <div class="row"><h2 id="inboxTitle">변경 알림</h2><button id="closeInbox">닫기</button></div>
+      <div class="row"><button id="allRead">모두 읽음</button></div>
+      <div id="events"></div>
+    </dialog>
+    <button id="newShot" hidden>새 캡처가 있습니다 · 최신 화면 보기 ↗</button>
     <div role="status" id="notice"></div>
     <div class="layout">
       <aside>
@@ -95,4 +101,5 @@
   </main>
   <script type="module" src="/app.js"></script>
 </html>
+
 
