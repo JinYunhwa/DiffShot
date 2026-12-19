@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { makeGif } from './gif.js'
+import { analyze } from './analysis.js'
 import { route } from './api.js'
 import { changes } from './text.js'
 import { watches } from './watches.js'
@@ -75,6 +76,10 @@ const server = createServer(async (req, res) => {
           latest: db.list()[0]?.id,
         })
       if (p === '/shots') return send(db.list())
+      if (p === '/analysis')
+        return send({
+          analysis: analyze(...db.domPair(q.get('a'), q.get('b'))),
+        })
       if (p === '/text')
         return send({
           changes: changes(db.text(q.get('a')), db.text(q.get('b'))),

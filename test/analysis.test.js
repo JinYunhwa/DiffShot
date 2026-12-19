@@ -18,6 +18,9 @@ test('legacy images stay readable and deletion cleans associated DOM data', (t) 
     'text',
     dom('500원'),
   )
+  const other = db.add(old.url, 'mobile', Buffer.from('mobile'))
+  assert.throws(() => db.domPair(old.id, other.id))
+  assert.equal(analyze(...db.domPair(old.id, now.id)), null)
   assert.equal(db.dom(old.id), null)
   assert.deepEqual(library(dir).dom(now.id), dom('500원'))
   db.remove(now.id)

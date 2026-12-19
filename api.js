@@ -20,6 +20,7 @@ export async function route(req, host) {
       '/shots',
       '/diff',
       '/text',
+      '/analysis',
       '/read',
     ].includes(path)
   )

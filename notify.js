@@ -6,7 +6,12 @@ export async function deliver(alert, env = process.env, post = fetch) {
     alert.mode +
     ' · ' +
     alert.rate.toFixed(3) +
-    '% 변경'
+    '% 변경' +
+    (alert.reason
+      ? ' · ' +
+        { price: '가격', text: '텍스트', dom: 'DOM' }[alert.reason] +
+        ' 변경'
+      : '')
   const targets = [
     ['Slack', env.DIFFSHOT_SLACK_WEBHOOK, { text }],
     [

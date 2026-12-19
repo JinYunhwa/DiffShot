@@ -37,6 +37,13 @@ export function library(dir) {
       if (existsSync(file)) unlinkSync(file)
   }
   return {
+    domPair(a, b) {
+      const x = find(a),
+        y = find(b)
+      if (key(x) !== key(y) || a === b)
+        throw Error('같은 조건의 두 기록을 선택하세요.')
+      return [this.dom(a), this.dom(b)]
+    },
     dom(id) {
       const file = metadata(find(id).id)[1]
       return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
