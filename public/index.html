@@ -115,11 +115,20 @@
                 value="1"
                 required
             /></label>
+            <label
+              >추가 알림 조건<select id="watchType">
+                <option value="pixels">없음</option>
+                <option value="price">가격 변경</option>
+                <option value="text">텍스트 변경</option>
+                <option value="dom">DOM 변경</option>
+              </select></label
+            >
             <button class="primary" id="enable">시작</button>
             <button type="button" id="pause" hidden>일시정지</button>
             <div>
               서버가 실행되는 동안 고정한 기준 또는 직전 화면과 비교합니다. 0%로
-              설정하면 작은 변화도 알립니다.
+              설정하면 작은 변화도 알립니다. 추가 조건은 직전 기록을 기준으로
+              변경률과 관계없이 알립니다.
             </div>
           </form>
         </section>

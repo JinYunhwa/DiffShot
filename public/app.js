@@ -301,12 +301,16 @@ const stamp = (time) =>
     minute: '2-digit',
     second: '2-digit',
   })
+const reasonLabel = { price: '가격 변경', text: '텍스트 변경', dom: 'DOM 변경' }
+const alertLabel = (item) =>
+  reasonLabel[item.reason] || pct(item.rate) + ' 변경'
 const pct = (n) => (n > 0 && n < 0.01 ? '<0.01%' : n.toFixed(2) + '%')
 function setupWatch() {
   $('watch').hidden = !b
   $('schedule').hidden = true
   $('toggleSettings').setAttribute('aria-expanded', 'false')
   const job = jobFor(b)
+  $('watchType').value = job?.watch || 'pixels'
   $('minutes').value = job?.minutes ?? 15
   $('threshold').value = job?.threshold ?? 1
   paintWatch()
@@ -339,6 +343,7 @@ function paintWatch() {
     : job
       ? '일시정지'
       : '꺼짐'
+  if (on && reasonLabel[job.watch]) status += ' · ' + reasonLabel[job.watch]
   if (job?.last)
     status +=
       ' · 최근 ' +
@@ -358,6 +363,7 @@ async function control(path) {
   const params = new URLSearchParams({
     id: item.id,
     enabled: !pause,
+    watch: pause ? job.watch || 'pixels' : $('watchType').value,
     minutes: pause ? job.minutes : $('minutes').value,
     threshold: pause ? job.threshold : $('threshold').value,
   })
@@ -411,7 +417,7 @@ function notify() {
     if (item.read || previous.has(item.after)) continue
     try {
       const note = new Notification('DiffShot · ' + new URL(item.url).host, {
-        body: label(item.mode) + ' · ' + pct(item.rate) + ' 변경',
+        body: label(item.mode) + ' · ' + alertLabel(item),
         tag: item.after,
         icon: '/icon.svg',
       })
@@ -447,8 +453,7 @@ function inbox() {
       (item.read ? '' : '● ') +
       new URL(item.url).host +
       ' · ' +
-      pct(item.rate) +
-      ' 변경'
+      alertLabel(item)
     button.title = item.url
     const meta = document.createElement('small')
     meta.textContent = label(item.mode) + ' · ' + stamp(item.time)
@@ -464,6 +469,8 @@ async function openAlert(item) {
   const before = shots.find((x) => x.id === item.before)
   if (!after || !before) throw Error('이미 삭제된 캡처입니다.')
   choose(after, before)
+  if (item.reason === 'text') $('words').open = true
+  else if (item.reason) $('review').open = true
   await request('/read?id=' + item.after, true)
   await poll()
 }
@@ -488,7 +495,9 @@ poll()
   .catch(async () => {
     await refresh()
     error(
-      Error('모니터링 서버에 연결할 수 없습니다. v0.2 실행 주소를 확인하세요.'),
+      Error(
+        '모니터링 서버에 연결할 수 없습니다. 최신 버전 실행 주소를 확인하세요.',
+      ),
     )
   })
 setInterval(() => poll().catch(error), 4000)

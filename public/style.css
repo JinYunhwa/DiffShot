@@ -500,6 +500,10 @@ img {
   font-size: 12px;
   color: #5b6276;
 }
+#watchType {
+  display: block;
+  margin-top: 5px;
+}
 #schedule input {
   display: block;
   padding: 8px;
