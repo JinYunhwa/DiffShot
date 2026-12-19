@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: docker compose up --build -d
+      - run: docker compose up --build --wait --wait-timeout 60
       - name: Verify API and Chromium inside the container
         run: |
           url=http://127.0.0.1:4317/api/v1/shots
@@ -44,4 +44,5 @@ jobs:
             .diffshot/results/summary.json
           include-hidden-files: true
           retention-days: 7
+
 

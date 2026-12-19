@@ -6,10 +6,16 @@ services:
       - "127.0.0.1:4317:4317"
     volumes:
       - captures:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4317/api/v1/shots').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
     shm_size: 512mb
     environment:
       - DIFFSHOT_SLACK_WEBHOOK
       - DIFFSHOT_DISCORD_WEBHOOK
 volumes:
   captures:
+
 
