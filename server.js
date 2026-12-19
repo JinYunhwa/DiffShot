@@ -75,9 +75,10 @@ const server = createServer(async (req, res) => {
         })
       if (p === '/image') return send(db.read(q.get('id')), 'image/png')
       if (p === '/diff') {
-        const { png, count, total } = compare(
+        const { png, count, total, regions } = compare(
           ...db.pair(q.get('a'), q.get('b')),
         )
+        res.setHeader('X-Regions', JSON.stringify(regions))
         res.setHeader('X-Changed', count)
         res.setHeader('X-Total', total)
         return send(png, 'image/png')

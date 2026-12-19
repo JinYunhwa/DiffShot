@@ -32,7 +32,7 @@ async function render(newer) {
 }
 const a = await render(false),
   b = await render(true)
-const { png, count, total } = compare(a, b)
+const { png, count, total, regions } = compare(a, b)
 for (const [name, data] of Object.entries({ before: a, after: b, diff: png }))
   writeFileSync('demo/' + name + '.png', data)
-writeFileSync('demo/stats.json', JSON.stringify({ count, total }))
+writeFileSync('demo/stats.json', JSON.stringify({ count, total, regions }))

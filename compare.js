@@ -1,3 +1,4 @@
+import { locate } from './regions.js'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
 export function compare(before, after, render = true) {
@@ -39,5 +40,10 @@ export function compare(before, after, render = true) {
     }
     diff = full
   }
-  return { count, total, png: diff ? PNG.sync.write(diff) : undefined }
+  return {
+    count,
+    total,
+    regions: diff ? locate(diff) : undefined,
+    png: diff ? PNG.sync.write(diff) : undefined,
+  }
 }

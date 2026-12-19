@@ -1,3 +1,4 @@
+import { compare } from '../compare.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
@@ -21,6 +22,18 @@ test('group diagonal neighbors without wrapping across rows and clip to edges', 
     height: 7,
     pixels: 1,
   })
+})
+test('changes include extra rows and never count unchanged colors', () => {
+  const white = (h) => {
+    const img = new PNG({ width: 64, height: h })
+    img.data.fill(255)
+    return PNG.sync.write(img)
+  }
+  const a = white(16),
+    b = white(21)
+  assert.equal(compare(a, a).regions.count, 0)
+  assert.equal(compare(a, b).regions.boxes[0].pixels, 64 * 5)
+  assert.equal(compare(a, b, false).regions, undefined)
 })
 test('keep the top forty regions without losing the real count', () => {
   const img = new PNG({ width: 1600, height: 1 })
