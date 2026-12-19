@@ -223,6 +223,39 @@ async function control(path){
 $('schedule').onsubmit=e=>{e.preventDefault();control('save')}
 $('pause').onclick=()=>control('pause')
 $('check').onclick=()=>control('check')
+const desktop=$('desktopAlerts')
+let known
+function optedIn(){
+ return 'Notification' in window && Notification.permission==='granted' && localStorage.getItem('notify')==='on'
+}
+function permissions(){
+ const available='Notification' in window
+ desktop.disabled=!available||Notification.permission==='denied'
+ desktop.textContent=optedIn()?'브라우저 알림 끄기':'브라우저 알림 켜기'
+ $('permission').textContent=!available?'이 환경에서는 앱 내 알림만 지원합니다.':desktop.disabled?'브라우저 사이트 설정에서 알림을 허용하세요.':'브라우저 알림은 이 탭이 열려 있을 때 표시됩니다.'
+}
+desktop.onclick=async()=>{
+ if(optedIn())localStorage.removeItem('notify')
+ else if(await Notification.requestPermission()==='granted')localStorage.setItem('notify','on')
+ permissions()
+}
+function notify(){
+ const previous=known
+ known=new Set(state.alerts.map(item=>item.after))
+ if(!previous||!optedIn())return
+ for(const item of state.alerts){
+  if(item.read||previous.has(item.after))continue
+  try{
+   const note=new Notification('DiffShot · '+new URL(item.url).host,{
+    body:label(item.mode)+' · '+pct(item.rate)+' 변경',tag:item.after,icon:'/icon.svg'
+   })
+   note.onclick=()=>{window.focus();note.close();openAlert(item).catch(error)}
+  }catch{
+   $('permission').textContent='브라우저 알림을 표시하지 못했습니다. 앱에서 확인해 주세요.'
+  }
+ }
+}
+permissions()
 let alertSignature=''
 function inbox(){
  const unread=state.alerts.filter(x=>!x.read).length
@@ -264,10 +297,12 @@ $('newShot').onclick=()=>refresh().catch(error)
 async function poll(){
  state=await (await request('/monitor')).json()
  inbox()
+ notify()
  $('newShot').hidden=!state.latest||state.latest===shots[0]?.id
  paintWatch()
 }
 poll().then(()=>refresh()).catch(error)
 setInterval(()=>poll().catch(error),4000)
+
 
 
