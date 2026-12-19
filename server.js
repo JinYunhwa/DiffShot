@@ -5,12 +5,12 @@ import {capture, normalize, sizes} from './capture.js'
 import {compare} from './compare.js'
 import {library} from './store.js'
 
-const port = Number(process.env.PORT || 4317)
-const host = '127.0.0.1:'+port
+let port = Number(process.env.PORT || 4317)
+let host = '127.0.0.1:'+port
 const db = library(process.env.DIFFSHOT_DATA || '.data')
 const assets = {'/icon.svg':'image/svg+xml','/demo/stats.json':'application/json','/demo/before.png':'image/png','/demo/after.png':'image/png','/demo/diff.png':'image/png','/':'text/html','/app.js':'text/javascript','/style.css':'text/css'}
 let busy = false
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
   function send(data,type='application/json',status=200) {
     res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store',
       'X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin',
@@ -46,10 +46,14 @@ createServer(async(req,res)=>{
     }
     send({},undefined,404)
   } catch(e) { send({error:e.message.split('\n')[0]},undefined,400) }
-}).listen(port,'127.0.0.1',()=>{
+})
+server.on('error',err=>{
+  if(err.code!=='EADDRINUSE'||process.env.PORT||port>=4327)throw err
+  host='127.0.0.1:'+ (++port)
+  server.listen(port,'127.0.0.1')
+})
+server.on('listening',()=>{
   console.log('DiffShot  http://'+host)
   if(process.platform==='win32' && process.argv.includes('--open')) execFile('explorer.exe',['http://'+host])
 })
-
-
-
+server.listen(port,'127.0.0.1')
