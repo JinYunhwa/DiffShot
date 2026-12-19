@@ -102,11 +102,12 @@ async function run() {
       error: job.error,
     }
     if (!job.error && existsSync(ref)) {
-      const { png, count, total } = compare(
+      const { png, count, total, regions } = compare(
         readFileSync(ref),
         readFileSync(current),
       )
       writeFileSync(join(out, id + '.diff.png'), png)
+      row.regions = regions
       row.rate = (count * 100) / total
       row.status = row.rate > threshold ? 'changed' : 'passed'
     }
@@ -114,7 +115,9 @@ async function run() {
     console.log(
       id,
       row.status,
-      row.rate == null ? '' : row.rate.toFixed(3) + '%',
+      row.rate == null
+        ? ''
+        : row.rate.toFixed(3) + '% · 변경 영역 ' + row.regions.count + '곳',
     )
   }
   if (cmd === 'approve') {

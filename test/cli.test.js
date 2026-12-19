@@ -31,6 +31,9 @@ test('CLI reports missing, approved and changed baselines', (t) => {
   assert.equal(run('compare'), 1)
   assert.equal(run('report'), 0)
   const html = readFileSync(resolve(out, 'report.html'), 'utf8')
+  assert.match(html, /변경 영역 1곳/)
+  const [row] = JSON.parse(readFileSync(resolve(out, 'summary.json')))
+  assert.equal(row.regions.boxes[0].pixels, 389174)
   assert.equal(html.match(/data:image/g).length, 3)
   assert.equal(run('approve', 'B'), 2)
   writeFileSync(
