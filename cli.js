@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync,copyFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {parseArgs} from 'node:util'
+import {report} from './report.js'
 import {matrix} from './config.js'
 import {snapshot,normalize} from './capture.js'
 import {compare} from './compare.js'
@@ -11,7 +12,7 @@ const write=(file,obj)=>writeFileSync(file,JSON.stringify(obj,null,2))
 async function run(){
  const {values,positionals:[cmd,arg]}=parseArgs({allowPositionals:true,options:{config:{type:'string',short:'c',default:'diffshot.config.json'},help:{type:'boolean',short:'h'}}})
  if(!cmd||values.help)return console.log('diffshot capture [URL] | compare | approve [ID] | test | report  [-c 설정파일]')
- if(!['capture','compare','approve','test'].includes(cmd))throw Error('알 수 없는 명령입니다.')
+ if(!['capture','compare','approve','test','report'].includes(cmd))throw Error('알 수 없는 명령입니다.')
  const root='.diffshot',base=join(root,'baseline'),out=join(root,'results')
  for(const dir of [base,out])mkdirSync(dir,{recursive:true})
  const manifest=join(out,'captures.json')
@@ -59,6 +60,9 @@ async function run(){
   return 0
  }
  write(join(out,'summary.json'),rows)
+ report(rows,base,out)
+ if(cmd==='report')return 0
  return rows.some(x=>x.status==='error')?2:rows.some(x=>x.status!=='passed')?1:0
 }
 run().then(code=>process.exitCode=code||0).catch(e=>{console.error(e.message);process.exitCode=2})
+

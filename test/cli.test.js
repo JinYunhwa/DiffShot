@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync,rmSync,copyFileSync,mkdirSync,writeFileSync} from 'node:fs'
+import {readFileSync,mkdtempSync,rmSync,copyFileSync,mkdirSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 test('CLI reports missing, approved and changed baselines',t=>{
@@ -18,5 +18,9 @@ test('CLI reports missing, approved and changed baselines',t=>{
  assert.equal(run('compare'),0)
  copyFileSync('demo/after.png',shot)
  assert.equal(run('compare'),1)
+ assert.equal(run('report'),0)
+ const html=readFileSync(resolve(out,'report.html'),'utf8')
+ assert.equal(html.match(/data:image/g).length,3)
  assert.equal(run('approve','B'),2)
 })
+
