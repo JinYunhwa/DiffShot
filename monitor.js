@@ -14,11 +14,13 @@ export function monitor(db, plans, take = snapshot) {
       const png=result.png??result
       // A user may pause or reconfigure a check while Chrome loads.
       if (plans.get(job) !== job) return
-      const { count, total } = compare(db.read(previous.id), png, false)
-      const after = count ? db.add(job.url, job.mode, png,job.options,result.text).id : null
+      const base=db.list().find(s=>s.baseline&&key(s)===key(job))||previous
+      const latest=compare(db.read(previous.id),png,false)
+      const {count,total}=base===previous?latest:compare(db.read(base.id),png,false)
+      const after = latest.count ? db.add(job.url, job.mode, png,job.options,result.text).id : null
       plans.complete(job, {
         rate: (100 * count) / total,
-        before: previous.id,
+        before: base.id,
         after,
       })
     } catch (e) {
@@ -29,4 +31,5 @@ export function monitor(db, plans, take = snapshot) {
   }
   return { check, active: () => active }
 }
+
 

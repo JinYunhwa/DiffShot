@@ -101,6 +101,7 @@ const server = createServer(async (req, res) => {
       }
       if (busy || worker.active())
         return send({ error: '캡처가 진행 중입니다.' }, undefined, 409)
+      if(p==='/baseline'){db.pin(q.get('id'));return send({})}
       if (p === '/check') {
         const job = shot && plans.get(shot)
         if (!job?.enabled) throw Error('먼저 모니터링을 시작하세요.')
@@ -146,4 +147,5 @@ server.on('listening', () => {
     execFile('explorer.exe', ['http://' + host])
 })
 server.listen(port, '127.0.0.1')
+
 

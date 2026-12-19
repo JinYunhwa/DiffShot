@@ -29,6 +29,10 @@ export function library(dir) {
   }
   return {
     list: () => items,
+    pin(id){
+      const ref=find(id)
+      commit(items.map(s=>key(s)===key(ref)?{...s,baseline:s.id===id&&!ref.baseline}:s))
+    },
     add(url, mode, png,options,text) {
       const shot = { id: randomUUID(), url, mode, time: Date.now(),options }
       writeFileSync(path(shot.id), png)
@@ -59,4 +63,5 @@ export function library(dir) {
     },
   }
 }
+
 
