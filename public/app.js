@@ -46,8 +46,8 @@ function show(next) {
       const w=Math.max(left.naturalWidth,right.naturalWidth)
       const h=Math.max(left.naturalHeight,right.naturalHeight)
       stage.style.aspectRatio=w+'/'+h
-      stage.style.setProperty('--old-width',100*left.naturalWidth/w+'%')
-      stage.style.setProperty('--new-width',100*right.naturalWidth/w+'%')
+      stage.style.setProperty('--old-width',left.naturalWidth/w)
+      stage.style.setProperty('--new-width',right.naturalWidth/w)
     }).catch(()=>{})
   }
   $('save').href = $('after').src
@@ -433,6 +433,7 @@ poll()
     )
   })
 setInterval(() => poll().catch(error), 4000)
+
 
 
 

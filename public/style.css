@@ -190,8 +190,8 @@ summary,#pin{cursor:pointer;color:#5941dc;font-size:13px;font-weight:600}
 #options .row{margin-top:12px}
 #options input,textarea{flex:1;min-width:160px;max-width:100%;font:inherit;border:1px solid #dcdcea;padding:9px;border-radius:8px}
 #stage.split{background:#eeeff5}
-#stage.split img{width:100%;height:100%;object-fit:contain;object-position:top left}
-#stage.split #after{clip-path:inset(0 0 0 var(--pos,50%))}
+#stage.split #before{width:calc(100% * var(--old-width,1));clip-path:inset(0 max(0%,100% - var(--pos,50%) / var(--old-width,1)) 0 0)}
+#stage.split #after{width:calc(100% * var(--new-width,1));clip-path:inset(0 0 0 calc(var(--pos,50%) / var(--new-width,1)))}
 #words{margin:12px 0}#lines{white-space:pre-wrap;overflow:auto;max-height:300px;overflow-wrap:anywhere}
 #lines ins,#lines del{display:block;padding:8px;background:#e3f9ee;color:#135434;text-decoration:none}
 #lines del{background:#ffe9ee;color:#842844}
@@ -427,6 +427,7 @@ dialog::backdrop {
 #sites button[data-status='일시정지']::after {
   color: #76788b;
 }
+
 
 
 

@@ -22,11 +22,12 @@ test(
   { timeout: 90000 },
   async (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'diffshot-'))
+    let dimensions='min-height:120px'
     let color = 'white'
     const target = createServer((req, res) => {
       res.setHeader('Content-Type', 'text/html')
       res.end(
-        '<meta name="viewport" content="width=device-width"><body style="min-height:120px;background:' +
+        '<meta name="viewport" content="width=device-width"><body style="'+dimensions+';background:' +
           color +
           '">',
       )
@@ -164,9 +165,16 @@ test(
     await wait('★ 기준 #1 해제')
     await page.click('#repeat')
     await page.locator('#stats').filter({hasText:'0.00%'}).waitFor({timeout:6000})
+    dimensions='width:100px;height:60px'
+    await page.click('#repeat')
+    await page.locator('#stats').filter({hasText:'100.00%'}).waitFor({state:'hidden'})
+    await page.waitForFunction(()=>document.querySelector('#after').naturalWidth===100&&document.querySelector('#stage').style.aspectRatio!=='')
+    const widths=await page.evaluate(()=>['after','before'].map(id=>document.getElementById(id).getBoundingClientRect().width))
+    assert.ok(widths[0]<widths[1]/2)
     assert.deepEqual(errors, [])
   },
 )
+
 
 
 
