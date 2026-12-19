@@ -96,13 +96,15 @@ test(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     )
-    await page.context().grantPermissions(['notifications'],{origin:'http://127.0.0.1:14317'})
-    await page.evaluate(()=>{
-      const Native=window.Notification
-      window.notifications=[]
-      window.Notification=class extends Native{
-        constructor(title,opts){
-          super(title,opts)
+    await page
+      .context()
+      .grantPermissions(['notifications'], { origin: 'http://127.0.0.1:14317' })
+    await page.evaluate(() => {
+      const Native = window.Notification
+      window.notifications = []
+      window.Notification = class extends Native {
+        constructor(title, opts) {
+          super(title, opts)
           window.notifications.push(opts.body)
           this.close()
         }
@@ -113,33 +115,44 @@ test(
     await wait('브라우저 알림 끄기')
     await page.click('#closeInbox')
     await page.click('#toggleSettings')
-    await page.fill('#minutes','1')
-    await page.fill('#threshold','5')
+    await page.fill('#minutes', '1')
+    await page.fill('#threshold', '5')
     await page.click('#enable')
     await wait('1분마다')
-    color='white'
+    color = 'white'
     await page.click('#check')
     await wait('알림 1')
-    assert.equal(await page.evaluate(()=>window.notifications.length),1)
+    assert.equal(await page.evaluate(() => window.notifications.length), 1)
     await page.click('#bell')
     await page.click('#events button')
     await wait('알림 0')
-    await page.locator('#stats').filter({hasText:'100.00% 변경'}).waitFor({timeout:5000})
+    await page
+      .locator('#stats')
+      .filter({ hasText: '100.00% 변경' })
+      .waitFor({ timeout: 5000 })
     await page.click('#toggleSettings')
     await page.click('#pause')
-    await page.locator('#watchStatus').filter({hasText:'일시정지'}).waitFor({timeout:5000})
+    await page
+      .locator('#watchStatus')
+      .filter({ hasText: '일시정지' })
+      .waitFor({ timeout: 5000 })
     await page.reload()
-    await page.locator('#watchStatus').filter({hasText:'일시정지'}).waitFor({timeout:5000})
+    await page
+      .locator('#watchStatus')
+      .filter({ hasText: '일시정지' })
+      .waitFor({ timeout: 5000 })
     await page.click('#bell')
-    assert.equal(await page.locator('#events button').count(),1)
-    assert.equal(await page.locator('#events .active').count(),0)
+    assert.equal(await page.locator('#events button').count(), 1)
+    assert.equal(await page.locator('#events .active').count(), 0)
     await page.click('#closeInbox')
     await page.click('#toggleSettings')
     await page.click('#enable')
     await wait('1분마다')
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
     assert.deepEqual(errors, [])
   },
 )
-
-

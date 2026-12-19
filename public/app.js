@@ -115,10 +115,13 @@ function historyControls() {
     holder.append(select)
   }
 }
-function choose(item,previous) {
+function choose(item, previous) {
   group = item ? shots.filter((x) => key(x) === key(item)) : []
   ;[b, a] = group
-  if(previous){b=item;a=previous}
+  if (previous) {
+    b = item
+    a = previous
+  }
   setupWatch()
   $('notice').textContent = ''
   $('sites').replaceChildren()
@@ -132,9 +135,9 @@ function choose(item,previous) {
     const meta = document.createElement('small')
     meta.textContent = label(shot.mode)
     button.append(meta)
-    button.dataset.site=key(shot)
+    button.dataset.site = key(shot)
     button.onclick = () => choose(shot)
-    button.classList.toggle('active', b && key(shot)===key(b))
+    button.classList.toggle('active', b && key(shot) === key(b))
     $('sites').append(button)
   }
   $('number').textContent = seen.size
@@ -151,7 +154,7 @@ function choose(item,previous) {
 }
 async function refresh(id) {
   shots = await (await request('/shots')).json()
-  $('newShot').hidden=true
+  $('newShot').hidden = true
   choose(id ? shots.find((x) => x.id === id) : shots[0])
 }
 async function mutate(path) {
@@ -182,140 +185,204 @@ $('remove').onclick = () => {
     mutate('/delete?id=' + b.id)
 }
 $('demo').onclick = () => choose()
-let state={jobs:[],alerts:[]}
-const jobFor=item=>item&&state.jobs.find(j=>key(j)===key(item))
-const stamp=time=>new Date(time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
-const pct=n=>n>0&&n<0.01?'<0.01%':n.toFixed(2)+'%'
-function setupWatch(){
- $('watch').hidden=!b
- $('schedule').hidden=true
- $('toggleSettings').setAttribute('aria-expanded','false')
- const job=jobFor(b)
- $('minutes').value=job?.minutes??15
- $('threshold').value=job?.threshold??1
- paintWatch()
+let state = { jobs: [], alerts: [] }
+const jobFor = (item) => item && state.jobs.find((j) => key(j) === key(item))
+const stamp = (time) =>
+  new Date(time).toLocaleString('ko-KR', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+const pct = (n) => (n > 0 && n < 0.01 ? '<0.01%' : n.toFixed(2) + '%')
+function setupWatch() {
+  $('watch').hidden = !b
+  $('schedule').hidden = true
+  $('toggleSettings').setAttribute('aria-expanded', 'false')
+  const job = jobFor(b)
+  $('minutes').value = job?.minutes ?? 15
+  $('threshold').value = job?.threshold ?? 1
+  paintWatch()
 }
-function paintWatch(){
- for(const button of $('sites').children){
-   const job=state.jobs.find(j=>key(j)===button.dataset.site)
-   const status=job?.enabled?(job.error?'확인 실패':'감시 중'):job?'일시정지':''
-   button.dataset.status=status
- }
- if(!b)return
- const job=jobFor(b)
- const on=!!job?.enabled
- const checking=state.active&&key(state.active)===key(b)
- $('enable').textContent=on?'설정 저장':job?'재개':'시작'
- $('pause').hidden=$('check').hidden=!on
- $('check').disabled=!!state.active
- let status=on?job.minutes+'분마다 · '+job.threshold+'% 이상 · '+(checking?'확인 중…':'다음 '+stamp(job.next)):job?'일시정지':'꺼짐'
- if(job?.last) status+=' · 최근 '+stamp(job.last)+' '+(job.error?'실패 '+job.error:pct(job.rate))
- $('watchStatus').textContent=status
-}
-$('toggleSettings').onclick=()=>{
- $('schedule').hidden=!$('schedule').hidden
- $('toggleSettings').setAttribute('aria-expanded',!$('schedule').hidden)
-}
-async function control(path){
- const item=b
- const job=jobFor(item)
- const pause=path==='pause'
- const params=new URLSearchParams({id:item.id,enabled:!pause,minutes:pause?job.minutes:$('minutes').value,threshold:pause?job.threshold:$('threshold').value})
- $('check').disabled=true
- try{
-  await request((path==='check'?'/check?':'/schedule?')+params,true)
-  await poll()
-  if(b&&key(item)===key(b)&&path!=='check')setupWatch()
- }catch(e){error(e)}finally{paintWatch()}
-}
-$('schedule').onsubmit=e=>{e.preventDefault();control('save')}
-$('pause').onclick=()=>control('pause')
-$('check').onclick=()=>control('check')
-const desktop=$('desktopAlerts')
-let known
-function optedIn(){
- return 'Notification' in window && Notification.permission==='granted' && localStorage.getItem('notify')==='on'
-}
-function permissions(){
- const available='Notification' in window
- desktop.disabled=!available||Notification.permission==='denied'
- desktop.textContent=optedIn()?'브라우저 알림 끄기':'브라우저 알림 켜기'
- $('permission').textContent=!available?'이 환경에서는 앱 내 알림만 지원합니다.':desktop.disabled?'브라우저 사이트 설정에서 알림을 허용하세요.':'브라우저 알림은 이 탭이 열려 있을 때 표시됩니다.'
-}
-desktop.onclick=async()=>{
- if(optedIn())localStorage.removeItem('notify')
- else if(await Notification.requestPermission()==='granted')localStorage.setItem('notify','on')
- permissions()
-}
-function notify(){
- const previous=known
- known=new Set(state.alerts.map(item=>item.after))
- if(!previous||!optedIn())return
- for(const item of state.alerts){
-  if(item.read||previous.has(item.after))continue
-  try{
-   const note=new Notification('DiffShot · '+new URL(item.url).host,{
-    body:label(item.mode)+' · '+pct(item.rate)+' 변경',tag:item.after,icon:'/icon.svg'
-   })
-   note.onclick=()=>{window.focus();note.close();openAlert(item).catch(error)}
-  }catch{
-   $('permission').textContent='브라우저 알림을 표시하지 못했습니다. 앱에서 확인해 주세요.'
+function paintWatch() {
+  for (const button of $('sites').children) {
+    const job = state.jobs.find((j) => key(j) === button.dataset.site)
+    const status = job?.enabled
+      ? job.error
+        ? '확인 실패'
+        : '감시 중'
+      : job
+        ? '일시정지'
+        : ''
+    button.dataset.status = status
   }
- }
+  if (!b) return
+  const job = jobFor(b)
+  const on = !!job?.enabled
+  const checking = state.active && key(state.active) === key(b)
+  $('enable').textContent = on ? '설정 저장' : job ? '재개' : '시작'
+  $('pause').hidden = $('check').hidden = !on
+  $('check').disabled = !!state.active
+  let status = on
+    ? job.minutes +
+      '분마다 · ' +
+      job.threshold +
+      '% 이상 · ' +
+      (checking ? '확인 중…' : '다음 ' + stamp(job.next))
+    : job
+      ? '일시정지'
+      : '꺼짐'
+  if (job?.last)
+    status +=
+      ' · 최근 ' +
+      stamp(job.last) +
+      ' ' +
+      (job.error ? '실패 ' + job.error : pct(job.rate))
+  $('watchStatus').textContent = status
+}
+$('toggleSettings').onclick = () => {
+  $('schedule').hidden = !$('schedule').hidden
+  $('toggleSettings').setAttribute('aria-expanded', !$('schedule').hidden)
+}
+async function control(path) {
+  const item = b
+  const job = jobFor(item)
+  const pause = path === 'pause'
+  const params = new URLSearchParams({
+    id: item.id,
+    enabled: !pause,
+    minutes: pause ? job.minutes : $('minutes').value,
+    threshold: pause ? job.threshold : $('threshold').value,
+  })
+  $('check').disabled = true
+  try {
+    await request((path === 'check' ? '/check?' : '/schedule?') + params, true)
+    await poll()
+    if (b && key(item) === key(b) && path !== 'check') setupWatch()
+  } catch (e) {
+    error(e)
+  } finally {
+    paintWatch()
+  }
+}
+$('schedule').onsubmit = (e) => {
+  e.preventDefault()
+  control('save')
+}
+$('pause').onclick = () => control('pause')
+$('check').onclick = () => control('check')
+const desktop = $('desktopAlerts')
+let known
+function optedIn() {
+  return (
+    'Notification' in window &&
+    Notification.permission === 'granted' &&
+    localStorage.getItem('notify') === 'on'
+  )
+}
+function permissions() {
+  const available = 'Notification' in window
+  desktop.disabled = !available || Notification.permission === 'denied'
+  desktop.textContent = optedIn() ? '브라우저 알림 끄기' : '브라우저 알림 켜기'
+  $('permission').textContent = !available
+    ? '이 환경에서는 앱 내 알림만 지원합니다.'
+    : desktop.disabled
+      ? '브라우저 사이트 설정에서 알림을 허용하세요.'
+      : '브라우저 알림은 이 탭이 열려 있을 때 표시됩니다.'
+}
+desktop.onclick = async () => {
+  if (optedIn()) localStorage.removeItem('notify')
+  else if ((await Notification.requestPermission()) === 'granted')
+    localStorage.setItem('notify', 'on')
+  permissions()
+}
+function notify() {
+  const previous = known
+  known = new Set(state.alerts.map((item) => item.after))
+  if (!previous || !optedIn()) return
+  for (const item of state.alerts) {
+    if (item.read || previous.has(item.after)) continue
+    try {
+      const note = new Notification('DiffShot · ' + new URL(item.url).host, {
+        body: label(item.mode) + ' · ' + pct(item.rate) + ' 변경',
+        tag: item.after,
+        icon: '/icon.svg',
+      })
+      note.onclick = () => {
+        window.focus()
+        note.close()
+        openAlert(item).catch(error)
+      }
+    } catch {
+      $('permission').textContent =
+        '브라우저 알림을 표시하지 못했습니다. 앱에서 확인해 주세요.'
+    }
+  }
 }
 permissions()
-let alertSignature=''
-function inbox(){
- const unread=state.alerts.filter(x=>!x.read).length
- $('bell').textContent='알림 '+unread
- $('bell').classList.toggle('unread',!!unread)
- document.title=(unread?'('+unread+') ':'')+'DiffShot · 화면 비교'
- $('allRead').disabled=!unread
- const sig=JSON.stringify(state.alerts)
- if(sig===alertSignature)return
- alertSignature=sig
- $('events').replaceChildren()
- if(!state.alerts.length)$('events').textContent='아직 변경 알림이 없습니다.'
- for(const item of state.alerts){
-  const button=document.createElement('button')
-  button.classList.toggle('active',!item.read)
-  button.textContent=(item.read?'':'● ')+new URL(item.url).host+' · '+pct(item.rate)+' 변경'
-  button.title=item.url
-  const meta=document.createElement('small')
-  meta.textContent=label(item.mode)+' · '+stamp(item.time)
-  button.append(meta)
-  button.onclick=()=>openAlert(item).catch(error)
-  $('events').append(button)
- }
+let alertSignature = ''
+function inbox() {
+  const unread = state.alerts.filter((x) => !x.read).length
+  $('bell').textContent = '알림 ' + unread
+  $('bell').classList.toggle('unread', !!unread)
+  document.title = (unread ? '(' + unread + ') ' : '') + 'DiffShot · 화면 비교'
+  $('allRead').disabled = !unread
+  const sig = JSON.stringify(state.alerts)
+  if (sig === alertSignature) return
+  alertSignature = sig
+  $('events').replaceChildren()
+  if (!state.alerts.length)
+    $('events').textContent = '아직 변경 알림이 없습니다.'
+  for (const item of state.alerts) {
+    const button = document.createElement('button')
+    button.classList.toggle('active', !item.read)
+    button.textContent =
+      (item.read ? '' : '● ') +
+      new URL(item.url).host +
+      ' · ' +
+      pct(item.rate) +
+      ' 변경'
+    button.title = item.url
+    const meta = document.createElement('small')
+    meta.textContent = label(item.mode) + ' · ' + stamp(item.time)
+    button.append(meta)
+    button.onclick = () => openAlert(item).catch(error)
+    $('events').append(button)
+  }
 }
-async function openAlert(item){
- $('inbox').close()
- shots=await (await request('/shots')).json()
- const after=shots.find(x=>x.id===item.after)
- const before=shots.find(x=>x.id===item.before)
- if(!after||!before)throw Error('이미 삭제된 캡처입니다.')
- choose(after,before)
- await request('/read?id='+item.after,true)
- await poll()
+async function openAlert(item) {
+  $('inbox').close()
+  shots = await (await request('/shots')).json()
+  const after = shots.find((x) => x.id === item.after)
+  const before = shots.find((x) => x.id === item.before)
+  if (!after || !before) throw Error('이미 삭제된 캡처입니다.')
+  choose(after, before)
+  await request('/read?id=' + item.after, true)
+  await poll()
 }
-$('bell').onclick=()=>$('inbox').showModal()
-$('closeInbox').onclick=()=>$('inbox').close()
-$('allRead').onclick=()=>request('/read?id=all',true).then(poll).catch(error)
-$('newShot').onclick=()=>refresh().catch(error)
-let pollNumber=0
-async function poll(){
- const token=++pollNumber
- const updated=await (await request('/monitor')).json()
- if(token!==pollNumber)return
- state=updated
- inbox()
- notify()
- $('newShot').hidden=!state.latest||state.latest===shots[0]?.id
- paintWatch()
+$('bell').onclick = () => $('inbox').showModal()
+$('closeInbox').onclick = () => $('inbox').close()
+$('allRead').onclick = () =>
+  request('/read?id=all', true).then(poll).catch(error)
+$('newShot').onclick = () => refresh().catch(error)
+let pollNumber = 0
+async function poll() {
+  const token = ++pollNumber
+  const updated = await (await request('/monitor')).json()
+  if (token !== pollNumber) return
+  state = updated
+  inbox()
+  notify()
+  $('newShot').hidden = !state.latest || state.latest === shots[0]?.id
+  paintWatch()
 }
-poll().then(()=>refresh()).catch(async()=>{await refresh();error(Error('모니터링 서버에 연결할 수 없습니다. v0.2 실행 주소를 확인하세요.'))})
-setInterval(()=>poll().catch(error),4000)
-
-
-
-
+poll()
+  .then(() => refresh())
+  .catch(async () => {
+    await refresh()
+    error(
+      Error('모니터링 서버에 연결할 수 없습니다. v0.2 실행 주소를 확인하세요.'),
+    )
+  })
+setInterval(() => poll().catch(error), 4000)

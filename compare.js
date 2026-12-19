@@ -14,6 +14,9 @@ export function compare(before, after, render = true) {
     diffColor: [255, 36, 100],
     aaColor: [218, 218, 218],
   })
-  return { count, total: width * height, png: render ? PNG.sync.write(diff) : undefined }
+  return {
+    count,
+    total: width * height,
+    png: render ? PNG.sync.write(diff) : undefined,
+  }
 }
-

@@ -301,25 +301,119 @@ img {
   max-width: 100%;
   font-size: 12px;
 }
-#watch{background:#f6f6fc;border-radius:12px;margin:14px 0 0;padding:6px 12px}
-#watch .row{justify-content:flex-start;gap:6px}
-#watchStatus{font-size:12px;color:#536078;flex:1;min-width:130px;overflow-wrap:anywhere}
-#toggleSettings,#check{color:#5542ca;padding:8px 4px}
-#schedule{flex-wrap:wrap;box-shadow:none;margin:4px 0 8px;padding:14px;align-items:end}
-#schedule label,#schedule div{font-size:12px;color:#5b6276}
-#schedule input{display:block;padding:8px;width:110px;font-size:15px;border-radius:6px;background:#f3f4fa;margin-top:5px}
-#schedule div{width:100%}
-#schedule button{padding:10px 16px}
-#bell,#newShot{color:#5641d5;background:#f0edff}
-#bell.unread{background:#5943db;color:white}
-#newShot{margin-bottom:12px}
-dialog{border:0;border-radius:16px;padding:22px;width:min(460px,94vw);max-height:78vh;color:inherit}
-dialog::backdrop{background:#13153655}
-#events button{display:block;text-align:left;width:100%;margin-top:6px;padding:14px;overflow-wrap:anywhere}
-#events small{display:block;font-weight:400;color:#626882;margin-top:4px}
-#events{padding-top:8px;color:#575d73}
-#allRead,#closeInbox{color:#5b41dc}
-#permission{color:#697086;font-size:12px;margin:4px 0} #desktopAlerts{background:#efedff;color:#5542ca}
-#sites button[data-status]:not([data-status=""])::after{content:attr(data-status);display:block;color:#10785b;font-size:11px;margin-top:4px}
-#sites button[data-status="확인 실패"]::after{color:#b33250}
-#sites button[data-status="일시정지"]::after{color:#76788b}
+#watch {
+  background: #f6f6fc;
+  border-radius: 12px;
+  margin: 14px 0 0;
+  padding: 6px 12px;
+}
+#watch .row {
+  justify-content: flex-start;
+  gap: 6px;
+}
+#watchStatus {
+  font-size: 12px;
+  color: #536078;
+  flex: 1;
+  min-width: 130px;
+  overflow-wrap: anywhere;
+}
+#toggleSettings,
+#check {
+  color: #5542ca;
+  padding: 8px 4px;
+}
+#schedule {
+  flex-wrap: wrap;
+  box-shadow: none;
+  margin: 4px 0 8px;
+  padding: 14px;
+  align-items: end;
+}
+#schedule label,
+#schedule div {
+  font-size: 12px;
+  color: #5b6276;
+}
+#schedule input {
+  display: block;
+  padding: 8px;
+  width: 110px;
+  font-size: 15px;
+  border-radius: 6px;
+  background: #f3f4fa;
+  margin-top: 5px;
+}
+#schedule div {
+  width: 100%;
+}
+#schedule button {
+  padding: 10px 16px;
+}
+#bell,
+#newShot {
+  color: #5641d5;
+  background: #f0edff;
+}
+#bell.unread {
+  background: #5943db;
+  color: white;
+}
+#newShot {
+  margin-bottom: 12px;
+}
+dialog {
+  border: 0;
+  border-radius: 16px;
+  padding: 22px;
+  width: min(460px, 94vw);
+  max-height: 78vh;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #13153655;
+}
+#events button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+#events small {
+  display: block;
+  font-weight: 400;
+  color: #626882;
+  margin-top: 4px;
+}
+#events {
+  padding-top: 8px;
+  color: #575d73;
+}
+#allRead,
+#closeInbox {
+  color: #5b41dc;
+}
+#permission {
+  color: #697086;
+  font-size: 12px;
+  margin: 4px 0;
+}
+#desktopAlerts {
+  background: #efedff;
+  color: #5542ca;
+}
+#sites button[data-status]:not([data-status=''])::after {
+  content: attr(data-status);
+  display: block;
+  color: #10785b;
+  font-size: 11px;
+  margin-top: 4px;
+}
+#sites button[data-status='확인 실패']::after {
+  color: #b33250;
+}
+#sites button[data-status='일시정지']::after {
+  color: #76788b;
+}
