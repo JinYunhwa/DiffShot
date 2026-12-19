@@ -23,9 +23,16 @@ test(
   async (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'diffshot-'))
     let dimensions = 'min-height:120px'
+    let price = 59000
     let color = 'white'
     const target = createServer((req, res) => {
-      res.setHeader('Content-Type', 'text/html')
+      res.setHeader('Content-Type', 'text/html; charset=utf-8')
+      if (req.url === '/item')
+        return res.end(
+          '<main style="width:300px;height:100px"><span id="price">' +
+            price +
+            '원</span></main>',
+        )
       res.end(
         '<meta name="viewport" content="width=device-width"><body style="' +
           dimensions +
@@ -196,6 +203,40 @@ test(
       ),
     )
     assert.ok(widths[0] < widths[1] / 2)
+    await page.fill(
+      '#url',
+      'http://127.0.0.1:' + target.address().port + '/item',
+    )
+    await page.fill('#selector', 'main')
+    await page.click('#capture')
+    await page
+      .locator('#detail')
+      .filter({ hasText: '/item' })
+      .waitFor({ timeout: 10000 })
+    await page.click('#toggleSettings')
+    await page.fill('#threshold', '100')
+    await page.selectOption('#watchType', 'price')
+    await page.click('#enable')
+    await page
+      .locator('#watchStatus')
+      .filter({ hasText: '가격 변경' })
+      .waitFor()
+    price = 49000
+    await page.click('#check')
+    await page
+      .locator('#bell')
+      .filter({ hasText: '알림 1' })
+      .waitFor({ timeout: 12000 })
+    await page.click('#bell')
+    await page
+      .locator('#events button')
+      .filter({ hasText: '가격 변경' })
+      .click()
+    await page
+      .locator('#reviewRows')
+      .filter({ hasText: '하락 ₩10,000' })
+      .waitFor({ timeout: 5000 })
+    assert.match(await page.innerText('#reviewRows'), /59000원 → 49000원/)
     assert.deepEqual(errors, [])
   },
 )
