@@ -55,3 +55,4 @@ aside,#sites{display:flex;align-items:center;overflow:auto}
 #demo{margin:0}form{flex-wrap:wrap;margin:14px 0}#url{flex-basis:100%}form button{flex:1}
 #tabs button{padding:7px 9px}header div{gap:12px}strong{font-size:20px}
 }
+#history select{max-width:100%;font-size:12px}

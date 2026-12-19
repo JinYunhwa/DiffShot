@@ -54,6 +54,34 @@ async function render() {
   const rate=count && count/total<0.0001?'&lt;0.01':(100*count/total).toFixed(2)
   $('stats').innerHTML='<b>'+rate+'% 변경</b>　'+count.toLocaleString()+' / '+total.toLocaleString()+' 픽셀'
 }
+function historyControls(){
+  const holder=$('history')
+  holder.replaceChildren()
+  holder.hidden=!b
+  if(!b)return
+  for(const side of (a?['이전','현재']:['현재'])){
+    const old=side==='이전'
+    const select=document.createElement('select')
+    select.setAttribute('aria-label',side+' 기록')
+    group.forEach((shot,i)=>{
+      const date=new Date(shot.time).toLocaleString('ko-KR',{hour12:false})
+      const opt=new Option(side+' #'+(group.length-i)+' · '+date,i)
+      opt.selected=shot===(old?a:b)
+      opt.disabled=old?i<=group.indexOf(b):i===group.length-1
+      select.add(opt)
+    })
+    select.onchange=()=>{
+      if(old)a=group[select.value]
+      else{
+        b=group[select.value]
+        if(group.indexOf(b)>=group.indexOf(a))a=group[Number(select.value)+1]
+      }
+      historyControls()
+      render().catch(error)
+    }
+    holder.append(select)
+  }
+}
 function choose(item){
   group=item?shots.filter(x=>key(x)===key(item)):[]
   ;[b,a]=group
@@ -79,7 +107,7 @@ function choose(item){
   $('detail').textContent=b?label(b.mode)+'　'+b.url:'데스크톱 · 1280 × 800　|　가운데 선을 움직여 이전과 현재를 비교하세요.'
   $('repeat').hidden=$('remove').hidden=!b
   $('stage').style.maxWidth=b?.mode==='mobile'?'390px':'100%'
-  $('history').hidden=true
+  historyControls()
   render().catch(error)
 }
 async function refresh(id){
@@ -104,3 +132,4 @@ $('repeat').onclick=()=>take(b.url,b.mode)
 $('remove').onclick=()=>{if(confirm('현재 선택된 캡처 한 장을 삭제할까요?')) mutate('/delete?id='+b.id)}
 $('demo').onclick=()=>choose()
 refresh().catch(error)
+
