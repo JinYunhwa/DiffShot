@@ -244,6 +244,70 @@ textarea {
   background: #ffe9ee;
   color: #842844;
 }
+#regionBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 14px 0;
+  color: #454965;
+}
+#regionBar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+#drawBoxes {
+  accent-color: #6048ea;
+}
+#boxCount {
+  margin-right: auto;
+}
+#regionList {
+  max-width: 100%;
+}
+#inspect {
+  background: #6048ea;
+  color: white;
+}
+#boxes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#boxes button {
+  display: block;
+  position: absolute;
+  pointer-events: auto;
+  min-width: 4px;
+  min-height: 4px;
+  cursor: zoom-in;
+  border: 2px solid #392db9;
+  background: transparent;
+  padding: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #fff9;
+}
+#boxes button:hover,
+#boxes button:focus-visible,
+#boxes button.chosen {
+  background: #6756ff19;
+  outline: 2px solid white;
+}
+#boxes span {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  background: #392db9;
+  color: white;
+  border-radius: 0 0 6px 0;
+  min-width: 20px;
+  line-height: 20px;
+  font-size: 12px;
+}
 #stage {
   position: relative;
   margin: auto;

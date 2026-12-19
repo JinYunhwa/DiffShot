@@ -138,7 +138,17 @@
           <summary>텍스트 변경</summary>
           <div id="lines"></div>
         </details>
+        <div id="regionBar" hidden>
+          <label
+            ><input type="checkbox" id="drawBoxes" checked /> 변경 영역
+            표시</label
+          >
+          <span id="boxCount"></span>
+          <select id="regionList" aria-label="변경 영역 선택"></select>
+          <button id="inspect">확대 보기</button>
+        </div>
         <div id="stage">
+          <div id="boxes"></div>
           <img id="after" alt="현재 화면" /><img id="before" alt="이전 화면" />
           <div id="line"><b>‹　›</b></div>
           <input

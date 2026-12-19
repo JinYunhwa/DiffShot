@@ -1,3 +1,4 @@
+import { setRegions, displayRegions } from './regions.js'
 const $ = (id) => document.getElementById(id)
 let shots = [],
   group = [],
@@ -23,6 +24,7 @@ function error(e) {
 }
 function show(next) {
   view = next
+  displayRegions(view)
   $('stage').classList.toggle('split', view === 'split')
   for (const btn of $('tabs').children) {
     btn.classList.toggle('active', btn.dataset.view === view)
@@ -90,6 +92,7 @@ $('words').ontoggle = async () => {
 async function render() {
   $('words').open = false
   $('words').hidden = !a
+  setRegions(null)
   const token = ++revision
   $('pin').hidden = !b
   const fixed = group.find((s) => s.baseline)
@@ -106,16 +109,25 @@ async function render() {
       '첫 캡처가 저장됐습니다. 다시 캡처하면 두 화면을 비교할 수 있습니다.'
     return
   }
-  let count, total
+  let count, total, regions
   if (b) {
     const res = await request('/diff?a=' + a.id + '&b=' + b.id)
     const blob = await res.blob()
     if (token !== revision) return
     diff = URL.createObjectURL(blob)
+    regions = JSON.parse(res.headers.get('X-Regions'))
     count = Number(res.headers.get('X-Changed'))
     total = Number(res.headers.get('X-Total'))
-  } else ({ count, total } = await (await request('/demo/stats.json')).json())
+  } else
+    ({ count, total, regions } = await (
+      await request('/demo/stats.json')
+    ).json())
   if (token !== revision) return
+  setRegions(regions, {
+    before: src(a, 'before'),
+    after: src(b, 'after'),
+    diff,
+  })
   $('tabs').hidden = false
   $('slider').value = 50
   $('slider').oninput()
