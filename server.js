@@ -10,6 +10,7 @@ import { snapshot, normalize, sizes } from './capture.js'
 import { compare } from './compare.js'
 import { library } from './store.js'
 
+const bind=process.env.DIFFSHOT_CONTAINER==='1'?'0.0.0.0':'127.0.0.1'
 let port = Number(process.env.PORT || 4317)
 let host = '127.0.0.1:' + port
 const dir = process.env.DIFFSHOT_DATA || '.data'
@@ -146,7 +147,7 @@ const server = createServer(async (req, res) => {
 server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE' || process.env.PORT || port >= 4327) throw err
   host = '127.0.0.1:' + ++port
-  server.listen(port, '127.0.0.1')
+  server.listen(port,bind)
 })
 server.on('listening', () => {
   setInterval(() => {
@@ -156,7 +157,8 @@ server.on('listening', () => {
   if (process.platform === 'win32' && process.argv.includes('--open'))
     execFile('explorer.exe', ['http://' + host])
 })
-server.listen(port, '127.0.0.1')
+server.listen(port,bind)
+
 
 
 

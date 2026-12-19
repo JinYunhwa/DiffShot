@@ -1,0 +1,15 @@
+services:
+  diffshot:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:4317:4317"
+    volumes:
+      - captures:/data
+    shm_size: 512mb
+    environment:
+      - DIFFSHOT_SLACK_WEBHOOK
+      - DIFFSHOT_DISCORD_WEBHOOK
+volumes:
+  captures:
+

@@ -3,6 +3,22 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose up --build -d
+      - name: Verify API and Chromium inside the container
+        run: |
+          url=http://127.0.0.1:4317/api/v1/shots
+          curl --retry 8 --retry-connrefused --fail "$url"
+          curl --fail-with-body -H 'X-DiffShot: 1' -H 'Content-Type: application/json' -d '{"url":"http://127.0.0.1:4317/","mode":"desktop","selector":"header"}' "$url"
+          curl -fsS "$url" | jq -e 'length == 1'
+      - if: failure()
+        run: docker compose logs
   visual:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -28,3 +44,4 @@ jobs:
             .diffshot/results/summary.json
           include-hidden-files: true
           retention-days: 7
+
