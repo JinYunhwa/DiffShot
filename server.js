@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { makeGif } from './gif.js'
 import { route } from './api.js'
 import { changes } from './text.js'
 import { watches } from './watches.js'
@@ -30,6 +32,8 @@ const assets = {
   '/app.js': 'text/javascript',
   '/style.css': 'text/css',
 }
+let encoding = false
+let preview
 let busy = false
 const server = createServer(async (req, res) => {
   function send(data, type = 'application/json', status = 200) {
@@ -90,7 +94,7 @@ const server = createServer(async (req, res) => {
       req.method === 'DELETE' &&
       req.headers['x-diffshot'] === '1'
     ) {
-      if (busy || worker.active())
+      if (busy || worker.active() || encoding)
         return send({ error: '캡처가 진행 중입니다.' }, undefined, 409)
       const shot = db.list().find((s) => s.id === q.get('id'))
       db.remove(q.get('id'))
@@ -98,6 +102,32 @@ const server = createServer(async (req, res) => {
       return send({})
     }
     if (req.method === 'POST' && req.headers['x-diffshot'] === '1') {
+      if (p === '/gif') {
+        if (encoding)
+          return send({ error: '이미 GIF를 만들고 있습니다.' }, undefined, 409)
+        const files = db.files(q.get('from'), q.get('to'))
+        encoding = true
+        try {
+          const data = await makeGif(files, Number(q.get('delay') || 1000))
+          res.setHeader(
+            'Content-Disposition',
+            'attachment; filename="diffshot-history.gif"',
+          )
+          return send(data, 'image/gif')
+        } finally {
+          encoding = false
+        }
+      }
+      if (p === '/retention') {
+        const id = q.get('id'),
+          keep = Number(q.get('keep'))
+        const { ids, ...stats } = db.preview(id, keep)
+        const token = randomUUID()
+        preview = { token, id, keep, ids, expires: Date.now() + 300000 }
+        return send({ ...stats, count: ids.length, token })
+      }
+      if (encoding && (p === '/prune' || p === '/delete'))
+        throw Error('GIF 저장이 끝난 뒤 다시 시도하세요.')
       if (p === '/read') {
         plans.mark(q.get('id'))
         return send({})
@@ -122,6 +152,19 @@ const server = createServer(async (req, res) => {
       }
       if (busy || worker.active())
         return send({ error: '캡처가 진행 중입니다.' }, undefined, 409)
+      if (p === '/prune') {
+        if (
+          !preview ||
+          preview.token !== q.get('token') ||
+          Date.now() > preview.expires
+        )
+          throw Error('정리 대상을 다시 확인하세요.')
+        const { id, keep, ids } = preview
+        preview = undefined
+        const removed = db.prune(id, keep, ids)
+        plans.removeAlerts(removed)
+        return send({ count: removed.size })
+      }
       if (p === '/baseline') {
         db.pin(q.get('id'))
         return send({})

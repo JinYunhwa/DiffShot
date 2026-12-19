@@ -2,6 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { route } from '../api.js'
+test('history operations support the versioned API', async () => {
+  for (const method of ['gif', 'retention', 'prune']) {
+    const path = await route(
+      { method: 'POST', headers: {}, url: '/api/v1/' + method + '?delay=250' },
+      'localhost',
+    )
+    assert.equal(path.pathname, '/' + method)
+    assert.equal(path.searchParams.get('delay'), '250')
+  }
+})
 test('versioned JSON capture and schedule route', async () => {
   const req = Object.assign(
     Readable.from([

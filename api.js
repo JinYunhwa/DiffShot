@@ -11,7 +11,18 @@ export async function route(req, host) {
     url.searchParams.set('id', match[1])
   } else if (path === '/shots' && req.method === 'POST')
     url.pathname = '/capture'
-  else if (['/monitor', '/shots', '/diff', '/text', '/read'].includes(path))
+  else if (
+    [
+      '/gif',
+      '/retention',
+      '/prune',
+      '/monitor',
+      '/shots',
+      '/diff',
+      '/text',
+      '/read',
+    ].includes(path)
+  )
     url.pathname = path
   if (
     req.method === 'POST' &&
