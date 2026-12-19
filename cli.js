@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {readFileSync,writeFileSync,mkdirSync,existsSync,copyFileSync} from 'node:fs'
+import {rmSync,readFileSync,writeFileSync,mkdirSync,existsSync,copyFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {report} from './report.js'
@@ -16,9 +16,13 @@ async function run(){
  const root='.diffshot',base=join(root,'baseline'),out=join(root,'results')
  for(const dir of [base,out])mkdirSync(dir,{recursive:true})
  const manifest=join(out,'captures.json')
+ const invalidate=()=>{
+   for(const file of ['summary.json','report.html'])rmSync(join(out,file),{force:true})
+ }
  if(cmd==='capture'||cmd==='test'){
   const jobs=matrix(arg?{pages:[{name:'Page',url:normalize(arg)}]}:read(values.config))
   const entries=[]
+  invalidate()
   write(manifest,[])
   for(const job of jobs){
    try{
@@ -33,6 +37,11 @@ async function run(){
  }
  const entries=read(manifest)
  if(!entries.length)throw Error('먼저 capture를 실행하세요.')
+ if(cmd==='approve'){
+   const selected=entries.filter(x=>!arg||arg===x.id)
+   if(!selected.length||selected.some(x=>x.error||!(/^[\p{L}\d_-]+$/u.test(x.id))||!existsSync(join(out,x.id+'.png'))))throw Error('승인할 ID와 캡처 성공 여부를 확인하세요.')
+   invalidate()
+ }
  const rows=[]
  for(const job of entries){
   const {id,threshold}=job
@@ -65,4 +74,5 @@ async function run(){
  return rows.some(x=>x.status==='error')?2:rows.some(x=>x.status!=='passed')?1:0
 }
 run().then(code=>process.exitCode=code||0).catch(e=>{console.error(e.message);process.exitCode=2})
+
 

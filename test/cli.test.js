@@ -22,5 +22,9 @@ test('CLI reports missing, approved and changed baselines',t=>{
  const html=readFileSync(resolve(out,'report.html'),'utf8')
  assert.equal(html.match(/data:image/g).length,3)
  assert.equal(run('approve','B'),2)
+ writeFileSync(resolve(out,'captures.json'),JSON.stringify([{id:'A',threshold:1},{id:'B',error:'failed'}]))
+ assert.equal(run('approve'),2)
+ assert.deepEqual(readFileSync(resolve(cwd,'.diffshot/baseline/A.png')),readFileSync('demo/before.png'))
 })
+
 
